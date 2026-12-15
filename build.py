@@ -62,6 +62,7 @@ def build():
     content = {
         'STYLE': load('style.css'),
         'BOOK': f'const lessons={inline_json(lessons)};\nconst letters={inline_json(letters)};',
+        'SETUP_PROMPT': inline_json((ROOT / 'AI自习室' / '配置提示词.txt').read_text(encoding='utf-8').strip()),
         'READER': load('reader.js'),
         'SHARE': load('share.js'),
     }

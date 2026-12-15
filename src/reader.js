@@ -379,6 +379,54 @@ const practice=(()=>{
  const sessions=new Map(),examples=new Set();
  const local=document.documentElement.dataset.practiceApi==='local';
  const aiOrigin='http://127.0.0.1:43871';
+ const setupKey='z-guide-agent-setup-seen-v1';
+ let setupSeen=false;
+ try{setupSeen=localStorage.getItem(setupKey)==='1'}catch{}
+ const setupPanel=`<details id="aiSetup">
+  <summary>用 Agent 配置 AI 回复</summary>
+  <p>${local?'本页已接入本机服务。换电脑时，可把提示词发给新电脑上的 Agent。':'把提示词发给这台电脑上的 Codex、Claude Code 等 Agent。配置完成后，点击下方「打开本机自习室」。'}</p>
+  <div class="setupActions">
+   <button type="button" class="ui primary" id="copySetup">${icon('copy')}复制配置提示词</button>
+   <button type="button" id="showSetup" aria-controls="setupText" aria-expanded="false">查看全文</button>
+  </div>
+  <textarea id="setupText" aria-label="Agent 配置提示词" readonly hidden rows="6" spellcheck="false"></textarea>
+  <p id="setupStatus" role="status">只复制配置说明，不含你的草稿或密钥。</p>
+ </details>`;
+ function bindSetup(input){
+  const panel=$('#aiSetup'),text=$('#setupText'),toggle=$('#showSetup'),status=$('#setupStatus');
+  text.value=setupPrompt;
+  function rememberSetup(){
+   setupSeen=true;
+   try{localStorage.setItem(setupKey,'1')}catch{}
+  }
+  panel.ontoggle=()=>{if(panel.open&&!setupSeen)rememberSetup()};
+  function introduce(){
+   if(setupSeen)return;
+   panel.open=true;
+   rememberSetup();
+   const top=input.getBoundingClientRect().top,bottom=panel.getBoundingClientRect().bottom;
+   if(bottom>innerHeight&&bottom-top<innerHeight-110)panel.scrollIntoView({block:'nearest'});
+  }
+  input.addEventListener('focus',introduce,{once:true});
+  function reveal(open){
+   text.hidden=!open;
+   toggle.setAttribute('aria-expanded',String(open));
+   toggle.textContent=open?'收起全文':'查看全文';
+  }
+  toggle.onclick=()=>reveal(text.hidden);
+  $('#copySetup').onclick=async()=>{
+   try{
+    await navigator.clipboard.writeText(setupPrompt);
+   }catch{
+    if(!panel.isConnected)return;
+    reveal(true);text.focus();text.select();
+    let copied=false;
+    try{copied=document.execCommand('copy')}catch{}
+    if(!copied){status.textContent='浏览器未允许自动复制。请复制上方已选中的提示词。';return}
+   }
+   status.textContent='已复制。请粘贴到电脑上的 Agent 对话框中。';
+  };
+ }
  const stamp=()=>new Date().toTimeString().slice(0,5);
  const headers={'Content-Type':'application/json','X-Guide':'practice'};
  function session(id){
@@ -517,8 +565,9 @@ const practice=(()=>{
     ${locked?'':'<div class="feedback" role="status"></div>'}
    </div>
    ${locked?'':draft}
+   ${locked?'':setupPanel}
    ${done?`<div class="dBar"><button id="dReset" class="simple">重新练习</button>${quiz?'':'<button id="dQuiz" class="simple">返回接招</button>'}<button id="dShare" data-act="dialogPoster" class="ui outline">${icon('share')}${mail?'分享邮件往来':'分享整段对话'}</button></div>`:''}
-   <div class="dPrivacy">${local?'本机 AI 模拟 · 单轮练习，请勿输入隐私信息。':'离线练习可复制草稿。<button type="button" id="dLocal">打开本机自习室</button> 可使用 AI 回复。'}</div>`;
+   <div class="dPrivacy">${local?'本机 AI 模拟 · 单轮练习，请勿输入隐私信息。':'<button type="button" id="dLocal">打开本机自习室</button> · 带上草稿，在新标签页发送。'}</div>`;
   drawLog(s);
   if(done){
    if(!quiz)$('#dQuiz').onclick=()=>show(true);
@@ -528,6 +577,7 @@ const practice=(()=>{
   if(quiz)choose(s.choice);
   $('#'+(quiz?'dExample':'dQuiz')).onclick=()=>show(!quiz);
   const input=$('#dInput'),send=$('#dSend'),sample=$('#dSample'),notice=$('#dNotice');
+  bindSetup(input);
   if(!local)$('#dLocal').onclick=()=>openAI(s,notice);
   const metaFields=mail?{to:$('#mlRecipient'),cc:$('#mlCopy'),subject:$('#dSubject')}:{};
   function resize(el){

@@ -5,6 +5,59 @@ const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright');
 const file = path.resolve(__dirname, '../docs/index.html');
 const base = 'https://biochaogroup.github.io/Z-Guide/';
+const setupPrompt = require('node:fs').readFileSync(path.resolve(__dirname,'../AI自习室/配置提示词.txt'),'utf8').trim();
+
+async function checkSetup(page, url, width) {
+  // Capture exactly what would be copied without touching the system clipboard.
+  await page.evaluate(() => {
+    window.writes=[];
+    Object.defineProperty(navigator,'clipboard',{configurable:true,value:{
+      writeText:async value=>window.writes.push(value)
+    }});
+  });
+  const chapter=width>880?1:24;
+  await page.goto(url+'#quiz-'+chapter);
+  await page.waitForFunction(id=>lessons[current]?.linkId===id,chapter);
+  const open=()=>page.locator('#aiSetup').evaluate(el=>el.open);
+  assert.equal(await open(),false);
+  await page.click('#studio .choice[data-to="0"]');
+  assert.equal(await open(),false);
+  await page.click('#dInput');
+  assert.equal(await open(),true);
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'dInput');
+  const draft='练习草稿，仅供测试';
+  await page.fill('#dInput',draft);
+  if(chapter===24)await page.fill('#mlRecipient','test-user@example.org');
+  assert.deepEqual(await page.evaluate(()=>window.writes),[]);
+  await page.click('#copySetup');
+  assert.deepEqual(await page.evaluate(()=>window.writes),[setupPrompt]);
+  assert.match(await page.textContent('#setupStatus'),/已复制/);
+  assert.equal(await page.inputValue('#dInput'),draft);
+  assert.equal(await page.evaluate(()=>JSON.stringify(localStorage).includes('练习草稿')),false);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  if(process.env.SCREEN_DIR)await page.locator('#studio').screenshot({path:path.join(process.env.SCREEN_DIR,'setup-'+width+'.png')});
+  await page.click('#aiSetup summary');
+  await page.click('#dInput');
+  assert.equal(await open(),false);
+  await page.goto(url+'#quiz-8');
+  await page.waitForFunction(()=>current===7);
+  await page.click('#dInput');
+  assert.equal(await open(),false);
+  await page.reload();
+  await page.click('#dInput');
+  assert.equal(await open(),false);
+  await page.click('#aiSetup summary');
+  await page.click('#showSetup');
+  assert.equal(await page.inputValue('#setupText'),setupPrompt);
+  await page.click('#showSetup');
+  await page.evaluate(()=>{
+    Object.defineProperty(navigator,'clipboard',{configurable:true,value:undefined});
+    document.execCommand=()=>false;
+  });
+  await page.click('#copySetup');
+  assert.match(await page.textContent('#setupStatus'),/手动|选中/);
+  assert.equal(await page.locator('#setupText').evaluate(el=>el.value.slice(el.selectionStart,el.selectionEnd)),setupPrompt);
+}
 
 async function check(browser, url, width) {
   const page = await browser.newPage({ viewport: { width, height: 900 } });
@@ -86,6 +139,7 @@ async function check(browser, url, width) {
   assert.equal(await page.textContent('#start'), '继续阅读');
   await page.click('[data-act="start"]');
   assert.deepEqual(await page.evaluate(() => [current, state.saved, state.read]), [30,[21,47,57],[23,30,49]]);
+  await checkSetup(page,url,width);
   if (process.env.SCREEN_DIR) {
     for (const chapter of [8, 20, 24, 34, 43]) {
       await page.evaluate(i => go(i), chapter - 1);
@@ -203,7 +257,7 @@ async function check(browser, url, width) {
   }
   assert.deepEqual(errors, []);
   await page.close();
-  console.log('PASS', width, url.split(':')[0], '58 chapters, 348 views, 22 letters, exercises, navigation, bookmarks, PNG');
+  console.log('PASS', width, url.split(':')[0], 'Agent setup, 58 chapters, 348 views, 22 letters, exercises, navigation, bookmarks, PNG');
 }
 
 (async () => {

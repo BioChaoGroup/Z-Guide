@@ -374,6 +374,18 @@ mark{background:#ffdc5c}.hitCount{padding:14px 4px 0}
 #studio #preview{padding:12px;margin:6px;background:var(--tint);border-radius:8px;font-size:.9em}
 #dNotice:not(:empty){color:#98361f;font-size:14px;padding:6px}
 .dPrivacy{color:var(--mute);font-size:12px;line-height:1.55;padding:8px 20px 13px}
+#aiSetup{margin:6px 20px 0;color:var(--ink);font-size:14px;line-height:1.6}
+#aiSetup summary{font-weight:650;color:#514583;width:fit-content}
+#aiSetup summary:hover{text-decoration:underline}
+#aiSetup[open]{padding:4px 15px 12px;border:1px solid #cfc1ef;border-radius:12px;background:#f3eeff}
+#aiSetup[open] summary{color:var(--ink);font-size:16px}
+.setupActions{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;margin:11px 0 7px}
+#copySetup{font-size:14px;padding:10px 16px;gap:7px}
+#copySetup .ico{width:17px;height:17px}
+#showSetup{color:#514583;font-size:14px;padding:6px 0}
+#showSetup:hover{text-decoration:underline}
+#setupText{font-size:15px;line-height:1.6;margin:4px 0 8px;background:white;overflow-wrap:anywhere}
+#setupStatus{font-size:13px;color:#564876}
 .dBar{justify-content:space-between;padding:12px 16px 0;color:var(--ink)}
 #dShare{font-size:14px;padding:9px 14px}
 .ml-compose .dHistory{background:#f4f6fd}
@@ -401,6 +413,10 @@ mark{background:#ffdc5c}.hitCount{padding:14px 4px 0}
  .editTools{gap:5px 8px;padding:0 2px 3px;font-size:12px}
  .editTools .ico{display:none}
  .dPrivacy{padding:7px 12px 12px}
+ #aiSetup{margin:5px 12px 0}
+ #aiSetup[open]{padding:4px 11px 10px}
+ #copySetup{padding:10px 12px}
+ #setupText{font-size:16px}
  .ml-compose .ml-field{grid-template-columns:52px minmax(0,1fr);margin:0 2px}
  .threadMail .avatar{width:27px;height:27px}
  .threadMail{gap:7px}.threadMail .talk{font-size:15px}
