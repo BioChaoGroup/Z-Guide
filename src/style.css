@@ -452,9 +452,12 @@ mark{background:#ffdc5c}.hitCount{padding:14px 4px 0}
 }
 nav .actions{gap:24px}
 nav .actions .ui{white-space:nowrap}
-#panel[data-name=toc]{width:min(780px,94vw);scroll-padding-top:83px}
-#panel[data-name=search]{height:min(610px,84dvh);scroll-padding-top:140px}
-#panel[data-name=toc],#panel[data-name=search]{scrollbar-width:thin;overscroll-behavior:contain}
+#panel[data-name=toc]{width:min(780px,94vw);height:min(940px,86dvh)}
+#panel[data-name=search]{height:min(500px,84dvh)}
+#panel[open]:is([data-name=toc],[data-name=search]){display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
+#panel:is([data-name=toc],[data-name=search]) .panelTitle{margin:0;position:static}
+#indexBody{flex:1;overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain;margin:0 -8px;padding:1px 8px 16px}
+#indexBody .sideLinks{margin-top:12px}
 #panel:is([data-name=toc],[data-name=search]) .panelTitle>.row{margin:0;gap:9px;justify-content:flex-start}
 #panel:is([data-name=toc],[data-name=search]) .iconbtn{margin:0}
 #panel:is([data-name=toc],[data-name=search]) .iconbtn:focus-visible{outline-offset:0}

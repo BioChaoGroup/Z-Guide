@@ -110,15 +110,15 @@ function suggestions(){
 let lastTocScroll=0;
 function showIndex(name){
  const find=name==='search',from=panel.open?panel.dataset.name:'';
- if(find)lastTocScroll=from==='toc'?panel.scrollTop:0;
+ if(find)lastTocScroll=from==='toc'?$('#indexBody').scrollTop:0;
  const switcher=find?'<button class="ui navToggle" data-act="toc">'+icon('prev')+'返回目录</button>':'<button class="ui navToggle" data-act="search">'+icon('lookup')+'搜索</button>';
  const title=find?'全书搜索':'全书目录 <small>8 篇 52 章</small>';
  const field=find?'<div class="searchLine">'+icon('lookup')+searchInput('find','搜章节、对话或邮件')+'</div>':'';
  const body=find?'<div id="found">'+suggestions()+'</div>':toc();
  panel.dataset.name=name;
- panel.innerHTML='<div class="panelTitle"><div class="row"><h2 id="panelTitle">'+title+'</h2>'+switcher+'<button class="iconbtn" data-act="close" aria-label="关闭">'+icon('x')+'</button></div>'+field+'</div>'+body;
+ panel.innerHTML='<div class="panelTitle"><div class="row"><h2 id="panelTitle">'+title+'</h2>'+switcher+'<button class="iconbtn" data-act="close" aria-label="关闭">'+icon('x')+'</button></div>'+field+'</div><div id="indexBody">'+body+'</div>';
  if(!panel.open)panel.showModal();
- panel.scrollTop=(!find&&from==='search')?lastTocScroll:0;
+ $('#indexBody').scrollTop=(!find&&from==='search')?lastTocScroll:0;
  if(find)$('#find').focus({preventScroll:true});
  else panel.querySelector('[data-act=close]').focus({preventScroll:true});
 }
@@ -128,7 +128,7 @@ panel.addEventListener('click',e=>{
 });
 function search(){
  const terms=$('#find').value.trim().toLowerCase().split(/\s+/).filter(Boolean),box=$('#found');
- panel.scrollTop=0;
+ document.getElementById('indexBody').scrollTop=0;
  if(!terms.length){box.innerHTML=suggestions();return}
  const matches=allIDs.filter(i=>terms.every(w=>catalog[i].some(f=>f.toLowerCase().includes(w))));
  box.innerHTML='<p class="fine hitCount">'+(matches.length?'找到 '+matches.length+' 章':'没找到。试试短一点的词，比如“改稿”或“借用”。')+'</p>'+matches.map(i=>{

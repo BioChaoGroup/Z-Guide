@@ -29,10 +29,16 @@ async function check(browser, url, width) {
   await page.click('[data-act="start"]');
   await page.click('header [data-act="toc"]');
   assert.equal(await page.locator('#panel .menu [data-act="jump"]').count(), 52);
+  const offset = await page.locator('#indexBody').evaluate(el => {
+    el.scrollTop = 475;
+    return el.scrollTop;
+  });
+  assert.ok(offset > 0);
   await page.click('#panel [data-act="search"]');
   await page.fill('#find', '进度');
   await page.click('#panel [data-act="toc"]');
   assert.equal(await page.locator('#panel .menu [data-act="jump"]:visible').count(), 52);
+  assert.equal(await page.locator('#indexBody').evaluate(el => el.scrollTop), offset);
   await page.keyboard.press('Escape');
   await page.keyboard.press('/');
   await page.fill('#find', '署名');
