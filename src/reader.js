@@ -2,7 +2,7 @@ const parts=[
  ['课题组生存实录','从第一条“在吗”开始，练习把意图说清、把时间问明、把决定留给有权做决定的人。','#cbb9fa','M12 14h35q6 0 6 6v20q0 5-6 5H30L16 54l2-9h-6q-5 0-5-5V20q0-6 5-6Z','M20 27v3m20-3v3m-16 5q6 6 12 0'],
  ['教我怎么问问题','卡住的时候，从最后一步还能讲清楚的地方开始。新人可以带着不完整的想法来求助。','#ffdc64','M24 9a17 17 0 1 0 0 34a17 17 0 1 0 0-34M35 39l14 16 7-7-16-14Z','M18 22c1-8 14-7 13 0q0 4-6 6v2m0 5h.2'],
  ['任务、进度与交付','把一次“你研究一下”跟到底，直到你和接手人都知道，手上这份到底能不能用。','#ffb094','M11 9h39v47H11Z','M23 6h15v8H23ZM18 26l4 4 9-10m4 7h8M18 42l4 4 9-10m4 7h8'],
- ['给老师写封好邮件','从收件箱里的第一眼，到忘记附件后的第二封信。每章都附能动手改的完整邮件。','#adceff','M5 15h53v36H5Z','M6 17l25 20 26-20M7 49l17-17m32 17L39 32'],
+ ['给老师写封好邮件','从第一封自我介绍，到请老师写推荐信、婉拒报告邀请、跨时区约讨论。每章都附能动手改的完整邮件。','#adceff','M5 15h53v36H5Z','M6 17l25 20 26-20M7 49l17-17m32 17L39 32'],
  ['AI 参与，谁来负责','一条被润色过的承诺、一份待核实的文献表、一场被提前派活的会议。把最后的判断拿回来。','#cfbcfe','M12 17h38q6 0 6 6v24q0 6-6 6H12q-6 0-6-6V23q0-6 6-6Z','M31 17V9m-4-4h8v5h-8ZM19 29v5m24-5v5M24 41q7 6 14 0M2 30v9m58-9v9'],
  ['走进办公室和组会','敲门、发言、讲图、被追问。练到手上没有投影笔也能说清楚，自己想让听众带走哪句话。','#ffd565','M11 7h41v36H11Z','M8 7h47M31 43v14M19 58l12-15 12 15M18 34l9-11 8 5 10-13'],
  ['有分歧，也有边界','当你需要拒绝、纠错、保护自己时，先辨别这件事能否靠协商解决。安全始终排在场面之前。','#ffab98','M31 5Q19 13 8 13v17q2 17 23 27 21-10 23-27V13Q43 13 31 5Z','M19 30l8 8 16-17'],
@@ -12,7 +12,9 @@ const partName=i=>'第'+'一二三四五六七八'[i]+'篇';
 const partArt=i=>'<svg class="partArt" viewBox="0 0 64 64" fill="none" stroke="#211f1e" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="'+parts[i][2]+'" d="'+parts[i][3]+'"/><path d="'+parts[i][4]+'"/></svg>';
 const byPart=parts.map((_,i)=>lessons.flatMap((l,k)=>l.part===i?[k]:[]));
 const count=lessons.length;
-const jumps=[[1,'初次见面'],[3,'催稿'],[9,'请教'],[16,'汇报进度'],[21,'发邮件'],[34,'拒绝'],[41,'署名'],[42,'求助']];
+// 链接和书签沿用初版标识，界面章号按目录顺序计算。
+const byLink=new Map(lessons.map((lesson,i)=>[lesson.linkId,i]));
+const sceneHash=(i,m,p)=>'#scene-'+lessons[i].linkId+'-'+m+'-'+p;
 const readingList=[
  [0,'V2EX · 只发一句“在吗”','https://www.v2ex.com/t/964776','对方不知道回完以后要投入多少时间。'],
  [1,'V2EX · 带教者的困扰','https://www.v2ex.com/t/825849','这是带教者的单方讲述。读时也想想，哪些要求新人第一次可能没听明白？'],
@@ -33,9 +35,18 @@ const $=q=>document.querySelector(q),n=i=>String(i+1).padStart(2,'0'),icon=k=>'<
 const panel=$('#panel'),root=document.documentElement,saveKey='lab-guide-2026-v1';
 const get=()=>{try{return JSON.parse(localStorage.getItem(saveKey))}catch{return null}};
 let state={last:0,read:[],saved:[],size:0,theme:'paper',...get()},disk=true;
-function remember(){try{localStorage.setItem(saveKey,JSON.stringify(state))}catch{disk=false}}
-if(!lessons[state.last])state.last=0;
-for(const k of ['saved','read'])state[k]=Array.from(new Set((Array.isArray(state[k])?state[k]:[]).filter(x=>Number.isInteger(x)&&lessons[x])));
+// 旧版 localStorage 存储从零开始的序号，继续使用该格式。
+const restore=i=>Number.isInteger(i)?byLink.get(i+1):undefined;
+const storeIndex=i=>lessons[i].linkId-1;
+state.last=restore(state.last)??0;
+for(const key of ['saved','read']){
+ const ids=Array.isArray(state[key])?state[key]:[];
+ state[key]=[...new Set(ids.map(restore).filter(i=>i!==undefined))];
+}
+function remember(){
+ const data={...state,last:storeIndex(state.last),saved:state.saved.map(storeIndex),read:state.read.map(storeIndex)};
+ try{localStorage.setItem(saveKey,JSON.stringify(data))}catch{disk=false}
+}
 let current=state.last,answers={},views={},timer;
 const students=[
  {name:'小满',full:'许小满',grade:'研一',face:0,email:'xiaoman@lab.example',bio:'刚读硕士，手机备忘录里躺着六个版本的“老师好”。他最怕打扰别人，偏偏常常把正事留到最后。'},
@@ -43,8 +54,8 @@ const students=[
  {name:'子言',full:'顾子言',grade:'博三',face:'yan',email:'ziyan@lab.example',bio:'读博第三年，带过两届新人。第一次催稿时也连发过三个问号。现在他先想一件事，“对方读完，能直接回我哪句话？”'}
 ];
 function yearOf(id,k){
- if(id===50)return k===2?'博士生':'硕士生';
- if(id>=44)return k===2?'博四':'研二';
+ if(lessons[id].linkId===51)return k===2?'博士生':'硕士生';
+ if(lessons[id].part===7&&id!==byPart[7][0])return k===2?'博四':'研二';
  return students[k].grade
 }
 function portrait(key){
@@ -112,7 +123,7 @@ function showIndex(name){
  const find=name==='search',from=panel.open?panel.dataset.name:'';
  if(find)lastTocScroll=from==='toc'?$('#indexBody').scrollTop:0;
  const switcher=find?'<button class="ui navToggle" data-act="toc">'+icon('prev')+'返回目录</button>':'<button class="ui navToggle" data-act="search">'+icon('lookup')+'搜索</button>';
- const title=find?'全书搜索':'全书目录 <small>8 篇 52 章</small>';
+ const title=find?'全书搜索':'全书目录 <small>8 篇 '+count+' 章</small>';
  const field=find?'<div class="searchLine">'+icon('lookup')+searchInput('find','搜章节、对话或邮件')+'</div>':'';
  const body=find?'<div id="found">'+suggestions()+'</div>':toc();
  panel.dataset.name=name;
@@ -143,10 +154,10 @@ const books=[templates,drills,letters];
 const checklist=['对方能认出我和这件事吗？','我希望对方回答哪个具体问题？','我区分了事实、推测和待确认项吗？','时间要求是客观截止，还是我的期望？','我能兑现自己写下的承诺吗？','我给对方留了不同意或改期的空间吗？','收件人、抄送和历史邮件都核对了吗？','附件是对的版本吗？收件人能打开吗？','截图里有私人信息或未公开内容吗？','对方回复后，下一步由谁做？'];
 let toolTab=0;
 function mailRows(id){
- return '<div class="mailList"><b>拆一封完整的邮件</b>'+letters.map((x,k)=>x.id===id?'<button class="row" data-act="letter" data-to="'+k+'">'+x.kind+icon('next')+'</button>':'').join('')+'</div>'
+ return '<div class="mailList"><b>打开范文，动手改写</b>'+letters.map((x,k)=>x.id===id?'<button class="row" data-act="letter" data-to="'+k+'">'+x.kind+icon('next')+'</button>':'').join('')+'</div>'
 }
 function toolsView(){
- return '<div class="tooltabs">'+['消息 52','接招 52','邮件 10','自查'].map((name,k)=>'<button data-act="tooltab" data-to="'+k+'" aria-pressed="'+(toolTab===k)+'">'+name+'</button>').join('')+'</div><div id="toolList"></div>'
+ return '<div class="tooltabs">'+['消息 '+count,'接招 '+count,'邮件 '+letters.length,'自查'].map((name,k)=>'<button data-act="tooltab" data-to="'+k+'" aria-pressed="'+(toolTab===k)+'">'+name+'</button>').join('')+'</div><div id="toolList"></div>'
 }
 function toolItems(){
  let el=$('#toolList');
@@ -208,10 +219,10 @@ const mailGlyphs={
 const mg=k=>'<svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="'+mailGlyphs[k]+'"/></svg>';
 const pup='<svg class="avatar" aria-hidden="true" viewBox="0 0 64 64" fill="none" stroke="#29231f" stroke-width="2.5" stroke-linecap="round"><circle cx="32" cy="32" r="30" fill="#ffdc76"/><path d="M12 31Q11 13 32 13Q53 13 52 31L51 41Q49 53 32 53Q15 53 13 41Z" fill="#fff5dc"/><path d="M23 15Q6 9 6 32Q8 43 15 35ZM41 15Q58 9 58 32Q56 43 49 35Z" fill="#af6d44"/><path d="M22 29v3m20-3v3" stroke-width="4"/><path d="M28 37Q32 35 36 37Q32 44 28 37" fill="#28231f"/><path d="M26 42q3 5 6-2 3 7 6 2"/></svg>';
 function mailInfo(id,m,p){
- const l=lessons[id],anon=id===21&&m===0;
+ const l=lessons[id],anon=l.linkId===22&&m===0;
  const names=[anon?'这周一定早睡':students[m].full,l.people[1]];
  const emails=[anon?'zzz@campus.example':students[m].email,l.address];
- const cc=id===23&&m!==2?['赵老师','周师兄',...Array.from({length:15},(_,i)=>'项目成员 '+(i+1)),...(m===1?['院长']:[])]:[];
+ const cc=l.linkId===24&&m!==2?['赵老师','周师兄',...Array.from({length:15},(_,i)=>'项目成员 '+(i+1)),...(m===1?['院长']:[])]:[];
  const subject=l.subjects[m],file=m===2?l.file:'';
  const rows=l[modes[m]].map(([time,who,body],i)=>{
   const multi=!i&&cc.length>0;
@@ -263,7 +274,7 @@ const inboxExtras=[
 ];
 function mailFolder(query=''){
  const {mode:m,pov:p}=views[current],l=lessons[current],box=mailInfo(current,m,p);
- const hunt=current===21&&p===1;
+ const hunt=l.linkId===22&&p===1;
  const entries=hunt?inboxExtras.map(([name,body,time],i)=>({name,body,time,subject:'老师您好',face:i%3+1,addr:'reader'+(i+1)+'@campus.example'})):[];
  for(const k of hunt?[m]:[0,1,2]){
   const first=mailInfo(current,k,p).rows[0];
@@ -320,7 +331,7 @@ function chat(){
  const [headline,analysis]=l.result[m],next=(m+1)%3;
  $('#scene').dataset.mode=m;
  $('#scene').setAttribute('aria-label',l.part===3?'模拟邮件往来':'模拟对话');
- $('#scene').innerHTML=(l.part===3?mailThread(current,m,p,tabs):'<div class="casebar"><b>'+icon('chat')+([2,26,30,33].includes(current)?'组会现场':[14,28,31,32,38].includes(current)?'现场对话':l.part===3?'邮件往来':'聊天现场')+'</b><div class="switch modes" role="group" aria-label="三种应对方式">'+tabs+'</div></div>'+
+ $('#scene').innerHTML=(l.part===3?mailThread(current,m,p,tabs):'<div class="casebar"><b>'+icon('chat')+([3,27,31,34].includes(l.linkId)?'组会现场':[15,29,32,33,39].includes(l.linkId)?'现场对话':l.part===3?'邮件往来':'聊天现场')+'</b><div class="switch modes" role="group" aria-label="三种应对方式">'+tabs+'</div></div>'+
  '<div class="chat"><div class="chatHead"><span>'+l.setting+'<span class="povText"> · '+l.roles[p]+'视角</span></span><span class="shareEntry"><button class="ui" data-act="swap">'+icon('swap')+'看'+l.roles[1-p]+'视角</button><button class="ui gen" aria-label="生成分享图" data-act="poster">'+icon('share')+'<span><span class="long">生成</span>分享图</span></button></span></div>'+
  body+'</div>')+
  '<div class="thought">'+avatar(p?other:student.face)+'<div><b>'+people[p]+'的内心OS</b>'+l.thoughts[m][p]+'</div></div>'+
@@ -331,7 +342,7 @@ const practice=(()=>{
  const html=l=>`<button class="choice customChoice" data-act="custom" aria-pressed="false" aria-controls="studio"><b>D</b><span>我自己回</span><span class="dHint">${l.part===3?mg('envelope')+'练习回信':icon('chat')+'练习对话'} · ${l.practice.name}</span></button>`;
  function session(id){
   const quiz=active.has(id),mode=views[id]?.mode||0,student=students[mode],key=id+':'+quiz+':'+mode;
-  const personal=t=>t.replaceAll('许小满',student.full).replaceAll('小满',student.name).replaceAll('顾子言',student.full).replaceAll('本组博三','本组'+yearOf(id,mode)).replaceAll('学院的博士生','学院的'+(mode===2?'博士生':'硕士生'));
+  const personal=t=>t.replace(/Xiaoman Xu|Ziyan Gu/g,['Xiaoman Xu','Nan Ye','Ziyan Gu'][mode]).replaceAll('许小满',student.full).replaceAll('小满',student.name).replaceAll('顾子言',student.full).replaceAll('本组博三','本组'+yearOf(id,mode)).replaceAll('学院的博士生','学院的'+(mode===2?'博士生':'硕士生'));
   if(!sessions.has(key)){
    const l=lessons[id],d=l.practice,mail=l.part===3;
    const role=quiz?d.name:l.people[1],face=quiz?d.face:l.face,room=quiz?d.room:'';
@@ -438,10 +449,10 @@ const practice=(()=>{
  }
  function anchor(){
   const m=location.hash.match(/^#practice-(\d+)$/);if(!m)return;
-  const id=Number(m[1])-1;if(!lessons[id])return;
+  const id=byLink.get(Number(m[1]));if(!lessons[id])return;
   if($('#sharePanel')?.open)$('#sharePanel').close();
   active.add(id);delete answers[id];go(id);
-  history.replaceState(null,'','#practice-'+(id+1));
+  history.replaceState(null,'','#practice-'+lessons[id].linkId);
   $('.tryout').scrollIntoView({behavior:'instant',block:'start'})
  }
  return {html,paint,open:show,close(){active.delete(current)},anchor};
@@ -483,7 +494,7 @@ function popup(name){
 }
 function syncAddress(){
  const v=views[current];if(!v)return;
- try{history.replaceState(null,'','#scene-'+(current+1)+'-'+v.mode+'-'+v.pov)}catch{}
+ try{history.replaceState(null,'',sceneHash(current,v.mode,v.pov))}catch{}
 }
 function go(i){if(i<0||i>=count)return;if(panel.open)panel.close();current=state.last=i;remember();render();$('#chapter').focus({preventScroll:true});$('#book').scrollIntoView({behavior:'instant',block:'start'});syncAddress()}
 async function copy(){

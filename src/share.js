@@ -1716,7 +1716,7 @@ function sharePicture(id,m,p,thought,href){
   const {id,m,p}=scene,l=lessons[id];
   busy(true);hint.textContent='';wait.hidden=false;wait.textContent='正在生成…';pic.hidden=true;release();
   try{
-   const base=publication(),href=base?base+('#scene-'+(id+1)+'-'+m+'-'+p):'';
+   const base=publication(),href=base?base+sceneHash(id,m,p):'';
    $('#qrInfo').textContent=href?'二维码已生成 · 查看地址':'二维码待发布 · 设置地址';
    $('#qrDetails').textContent=href?(l.part===3?'扫码打开这组邮件。目标地址为 ':'扫码打开本段对话。目标地址为 ')+href:'尚未设置公开地址，图片保留「待发布」标记。网页发布后自动使用公开页面地址。';
    $('#shareConfig').hidden=!local;
@@ -1777,7 +1777,7 @@ function sharePicture(id,m,p,thought,href){
   if(location.hash.startsWith('#practice-'))return practice.anchor();
   const match=location.hash.match(/^#scene-(\d+)-([012])-([01])$/);
   if(!match)return;
-  const id=Number(match[1])-1;if(!lessons[id])return;
+  const id=byLink.get(Number(match[1]));if(!lessons[id])return;
   views[id]={mode:Number(match[2]),pov:Number(match[3])};
   if(dlg.open)dlg.close();go(id)
  }

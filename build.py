@@ -21,14 +21,24 @@ def build():
     lessons = json.loads(load('lessons.json'))
     letters = json.loads(load('letters.json'))
     parts = [x['part'] for x in lessons]
-    if len(lessons) != 52 or parts != sorted(parts) or set(parts) != set(range(8)):
+    if len(lessons) != 58 or parts != sorted(parts) or set(parts) != set(range(8)):
         raise ValueError('请核对全书篇章数量和顺序')
+    links = [lesson['linkId'] for lesson in lessons]
+    if sorted(links) != list(range(1, len(lessons) + 1)):
+        raise ValueError('章节永久编号缺失或重复')
     for number, lesson in enumerate(lessons, 1):
         if not all(lesson[k] for k in ('title', 'raw', 'wild', 'fixed', 'quiz', 'practice')) or len(lesson['choices']) != 3:
             raise ValueError(f'第 {number} 章缺少内容')
-    if len(letters) != 10 or any(x['id'] not in range(len(parts)) or parts[x['id']] != 3 for x in letters):
+        if lesson['part'] == 3:
+            if len(lesson['subjects']) != 3 or not lesson['practice']['sample']:
+                raise ValueError(f'第 {number} 章缺少邮件主题或练习')
+    mail_ids = {i for i, part in enumerate(parts) if part == 3}
+    if len(letters) != 22 or len(mail_ids) != 9 or {x['id'] for x in letters} != mail_ids:
         raise ValueError('请核对邮件示例的章节引用')
-    page = load('index.html')
+    for letter in letters:
+        if not letter['text'].startswith('主题：' + letter['title'] + '\n\n'):
+            raise ValueError(f"邮件主题不匹配 {letter['kind']}")
+    page = load('index.html').replace('{{COUNT}}', str(len(lessons)))
     content = {
         'STYLE': load('style.css'),
         'BOOK': f'const lessons={inline_json(lessons)};\nconst letters={inline_json(letters)};',
@@ -54,4 +64,4 @@ if __name__ == '__main__':
     else:
         OUTPUT.parent.mkdir(exist_ok=True)
         OUTPUT.write_bytes(result)
-    print(f'{OUTPUT.name} · 8 篇 52 章 · {len(result):,} bytes')
+    print(f'{OUTPUT.name} · 8 篇 58 章 · {len(result):,} bytes')
