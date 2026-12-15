@@ -1,0 +1,57 @@
+"""Bundle the guide as a self-contained file that also works over file://."""
+import argparse
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+SRC = ROOT / 'src'
+OUTPUT = ROOT / 'docs' / 'index.html'
+
+
+def load(name):
+    return (SRC / name).read_text(encoding='utf-8')
+
+
+def inline_json(items):
+    # HTML script end tags are recognized even inside quoted JS strings.
+    return json.dumps(items, ensure_ascii=False, separators=(',', ':')).replace('<', r'\u003c')
+
+
+def build():
+    lessons = json.loads(load('lessons.json'))
+    letters = json.loads(load('letters.json'))
+    parts = [x['part'] for x in lessons]
+    if len(lessons) != 52 or parts != sorted(parts) or set(parts) != set(range(8)):
+        raise ValueError('请核对全书篇章数量和顺序')
+    for number, lesson in enumerate(lessons, 1):
+        if not all(lesson[k] for k in ('title', 'raw', 'wild', 'fixed', 'quiz', 'practice')) or len(lesson['choices']) != 3:
+            raise ValueError(f'第 {number} 章缺少内容')
+    if len(letters) != 10 or any(x['id'] not in range(len(parts)) or parts[x['id']] != 3 for x in letters):
+        raise ValueError('请核对邮件示例的章节引用')
+    page = load('index.html')
+    content = {
+        'STYLE': load('style.css'),
+        'BOOK': f'const lessons={inline_json(lessons)};\nconst letters={inline_json(letters)};',
+        'READER': load('reader.js'),
+        'SHARE': load('share.js'),
+    }
+    for key, value in content.items():
+        marker = '{{' + key + '}}'
+        if page.count(marker) != 1:
+            raise ValueError(f'模板插槽异常 {marker}')
+        page = page.replace(marker, value)
+    return page.encode('utf-8')
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--check', action='store_true', help='核对已生成的网页是否与源文件一致')
+    args = parser.parse_args()
+    result = build()
+    if args.check:
+        if not OUTPUT.exists() or result != OUTPUT.read_bytes():
+            parser.error('请执行 python3 build.py 更新 docs/index.html')
+    else:
+        OUTPUT.parent.mkdir(exist_ok=True)
+        OUTPUT.write_bytes(result)
+    print(f'{OUTPUT.name} · 8 篇 52 章 · {len(result):,} bytes')

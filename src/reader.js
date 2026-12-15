@@ -1,0 +1,533 @@
+const parts=[
+ ['课题组生存实录','从第一条“在吗”开始，练习把意图说清、把时间问明、把决定留给有权做决定的人。','#cbb9fa','M12 14h35q6 0 6 6v20q0 5-6 5H30L16 54l2-9h-6q-5 0-5-5V20q0-6 5-6Z','M20 27v3m20-3v3m-16 5q6 6 12 0'],
+ ['教我怎么问问题','卡住的时候，从最后一步还能讲清楚的地方开始。新人可以带着不完整的想法来求助。','#ffdc64','M24 9a17 17 0 1 0 0 34a17 17 0 1 0 0-34M35 39l14 16 7-7-16-14Z','M18 22c1-8 14-7 13 0q0 4-6 6v2m0 5h.2'],
+ ['任务、进度与交付','把一次“你研究一下”跟到底，直到你和接手人都知道，手上这份到底能不能用。','#ffb094','M11 9h39v47H11Z','M23 6h15v8H23ZM18 26l4 4 9-10m4 7h8M18 42l4 4 9-10m4 7h8'],
+ ['给老师写封好邮件','从收件箱里的第一眼，到忘记附件后的第二封信。每章都附能动手改的完整邮件。','#adceff','M5 15h53v36H5Z','M6 17l25 20 26-20M7 49l17-17m32 17L39 32'],
+ ['AI 参与，谁来负责','一条被润色过的承诺、一份待核实的文献表、一场被提前派活的会议。把最后的判断拿回来。','#cfbcfe','M12 17h38q6 0 6 6v24q0 6-6 6H12q-6 0-6-6V23q0-6 6-6Z','M31 17V9m-4-4h8v5h-8ZM19 29v5m24-5v5M24 41q7 6 14 0M2 30v9m58-9v9'],
+ ['走进办公室和组会','敲门、发言、讲图、被追问。练到手上没有投影笔也能说清楚，自己想让听众带走哪句话。','#ffd565','M11 7h41v36H11Z','M8 7h47M31 43v14M19 58l12-15 12 15M18 34l9-11 8 5 10-13'],
+ ['有分歧，也有边界','当你需要拒绝、纠错、保护自己时，先辨别这件事能否靠协商解决。安全始终排在场面之前。','#ffab98','M31 5Q19 13 8 13v17q2 17 23 27 21-10 23-27V13Q43 13 31 5Z','M19 30l8 8 16-17'],
+ ['从新生到带新生','从加第一位同行的好友，到把资料交给下一届。希望下一位刚进门的人，比你当时少猜一点。','#b8dfd4','M4 10Q20 6 31 15 43 6 58 10v40q-16-4-27 5-11-9-27-5Z','M31 15v40M12 21l11 3M12 31l11 3M39 25l11-4M39 36l11-4']
+];
+const partName=i=>'第'+'一二三四五六七八'[i]+'篇';
+const partArt=i=>'<svg class="partArt" viewBox="0 0 64 64" fill="none" stroke="#211f1e" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="'+parts[i][2]+'" d="'+parts[i][3]+'"/><path d="'+parts[i][4]+'"/></svg>';
+const byPart=parts.map((_,i)=>lessons.flatMap((l,k)=>l.part===i?[k]:[]));
+const count=lessons.length;
+const jumps=[[1,'初次见面'],[3,'催稿'],[9,'请教'],[16,'汇报进度'],[21,'发邮件'],[34,'拒绝'],[41,'署名'],[42,'求助']];
+const readingList=[
+ [0,'V2EX · 只发一句“在吗”','https://www.v2ex.com/t/964776','对方不知道回完以后要投入多少时间。'],
+ [1,'V2EX · 带教者的困扰','https://www.v2ex.com/t/825849','这是带教者的单方讲述。读时也想想，哪些要求新人第一次可能没听明白？'],
+ [2,'V2EX · 节前被催进度','https://www.v2ex.com/t/1190819','追问完成时间之前，先看设计稿等前置条件是否齐备。'],
+ [3,'Purdue OWL · Email Etiquette','https://owl.purdue.edu/owl/general_writing/academic_writing/email_etiquette.html','英文邮件的主题、称呼、段落和署名。中文场景可以借鉴它对收件人时间的考虑。'],
+ [4,'哈佛商业评论 · AI 正在规模生产“工作垃圾”','https://m.36kr.com/p/3615864539956228','研究团队讨论了未经核实的产出如何增加接收方工作量。调查来自美国职场，不能直接代表国内课题组。'],
+ [5,'V2EX · 总被导师说表达不清楚','https://www.v2ex.com/t/508347','一个很短的提问。试着把“没抓住重点”转成下一次汇报能练习的动作。'],
+ [6,'CRediT · 贡献角色分类','https://credit.niso.org/','用于记录研究贡献。署名资格、作者顺序和审批请另查目标期刊与所在机构的现行要求。'],
+ [7,'V2EX · 带新人心累，怎么办','https://www.v2ex.com/t/868776','当同一句反馈在带教双方听来完全不同，谁能先说出期待的具体动作？']
+];
+const notes=[
+ '留下一条能直接回复的消息。','说清自己走到了哪一步。','让交付时间对应具体成果。','主题写来意，正文给选择。','谁交出去，谁先核一遍。','让听众尽早听见关键问题。','礼貌也包括保护自己的边界。','让下一位新人少猜一点。'
+];
+const foreword='<div class="front"><h3>给刚进组的你</h3><p>第一次进组，我在聊天框里把“老师好”改成“老师您好”，再改回“老师好”。斟酌半小时，终于按了发送。紧接着我才想起来，自己还没告诉老师我是谁。</p><p>这本书里有三位同门，做的都是睡眠与专注力研究。下面用的是化名。每章给他们同一道题，点头像就能换人，看看同一条消息还能怎么回。</p>{{CAST}}<p>读完记得换到另一头看看。导师也会表达含糊，师姐也会忙中出错。</p><p>三段对话是平行版本，章节可以跳读。你可以从第一章开始，也可以搜一件眼下最急的事。练习里的判断只适用于题目给出的条件，称呼、时间和做法都可以调整。</p><p>人物、组织经历、数字、论文题名和邮件均为教学虚构。真实讨论与参考指南单列在延伸阅读里。涉及授权、申诉和署名时，请结合所在机构和项目的实际规定。</p><p class="sign">愿你既敢开口，也听得见别人。<br>—— 写在第一次组会之前</p></div>';
+const afterword='<div class="front"><h3>回到那句「在吗」</h3><p>那天下午两点，阿南把自己做的入组表情包发到群里。子言在共享盘里建了个“从这里开始”。小满把手机调到静音，给新同学留了二十分钟。对方打开电脑，桌面上是四个“最终版”。他忽然想起自己当年那份只有五个字的笔记——“这里很重要”。</p><p>两个人一起把第一版放进历史目录。临走前，新同学问，下次还可以来问吗？</p><p>“当然。发消息时带上文件名就行，这样我走到楼下，也知道该不该折回来拿电脑。”</p><p>你未必记得这本书里的每句话。能让下一个人少猜一句，已经很好了。</p></div>';
+
+const $=q=>document.querySelector(q),n=i=>String(i+1).padStart(2,'0'),icon=k=>'<svg class="ico" aria-hidden="true"><use href="#i-'+k+'"/></svg>';
+const panel=$('#panel'),root=document.documentElement,saveKey='lab-guide-2026-v1';
+const get=()=>{try{return JSON.parse(localStorage.getItem(saveKey))}catch{return null}};
+let state={last:0,read:[],saved:[],size:0,theme:'paper',...get()},disk=true;
+function remember(){try{localStorage.setItem(saveKey,JSON.stringify(state))}catch{disk=false}}
+if(!lessons[state.last])state.last=0;
+for(const k of ['saved','read'])state[k]=Array.from(new Set((Array.isArray(state[k])?state[k]:[]).filter(x=>Number.isInteger(x)&&lessons[x])));
+let current=state.last,answers={},views={},timer;
+const students=[
+ {name:'小满',full:'许小满',grade:'研一',face:0,email:'xiaoman@lab.example',bio:'刚读硕士，手机备忘录里躺着六个版本的“老师好”。他最怕打扰别人，偏偏常常把正事留到最后。'},
+ {name:'阿南',full:'叶南',grade:'研一',face:'nan',email:'ye.nan@lab.example',bio:'和小满同届，刚进组就当上了群里的表情包供应商。发言太快，常常刚按下发送，才发现导师也在群里。'},
+ {name:'子言',full:'顾子言',grade:'博三',face:'yan',email:'ziyan@lab.example',bio:'读博第三年，带过两届新人。第一次催稿时也连发过三个问号。现在他先想一件事，“对方读完，能直接回我哪句话？”'}
+];
+function yearOf(id,k){
+ if(id===50)return k===2?'博士生':'硕士生';
+ if(id>=44)return k===2?'博四':'研二';
+ return students[k].grade
+}
+function portrait(key){
+ const cap=key==='nan';
+ return '<svg class="avatar" viewBox="0 0 64 64" fill="none" stroke="#242121" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+
+ (cap?
+ '<circle cx="32" cy="32" r="30" fill="#ffa07e"/><path fill="#342626" d="M11 38Q4 27 14 16L48 13Q58 20 54 35L51 43 15 45Z"/>'+
+ '<path fill="#ffdcc1" d="M13 32Q5 30 9 39L14 42Q18 55 33 55Q49 54 51 39Q60 36 55 30H51L46 19 16 22Z"/>'+
+ '<path fill="#342626" d="M13 34 12 22 42 14 51 24 52 34 46 25 37 29 39 24 27 30 27 26 18 31 17 27Z"/>'+
+ '<path fill="#527ade" d="M12 24Q12 8 29 7Q46 5 52 20L53 23Q37 18 12 27Z"/><path d="M27 7q8 3 9 13"/>'+
+ '<path fill="#98bcff" d="M12 22Q33 16 54 21Q58 22 55 25Q33 22 9 31Q4 31 7 26Z"/><path d="M23 35v2" stroke-width="3.9"/><path d="M37 35q3-4 7-1"/>'+
+ '<path d="M27 42 39 41Q34 51 27 42Z" fill="#fff"/><path d="M17 41h4m22-2h4" stroke="#ec8b69" stroke-width="3"/>'
+ :
+ '<circle cx="32" cy="32" r="30" fill="#8ad6c6"/><path d="M14 55Q21 48 32 48Q43 48 50 55Q32 68 14 55Z" fill="#344461"/>'+
+ '<path fill="#fff" d="m22 50 6 8 4-5 4 5 6-8"/><path fill="#ffe0c3" d="M13 31Q7 29 10 37Q11 40 15 40Q19 50 32 53Q47 50 49 40Q55 40 55 34Q55 29 51 31L48 16 16 15Z"/>'+
+ '<path fill="#33313c" d="M13 34Q8 27 12 19L8 20Q12 11 22 11Q30 3 41 10Q53 11 53 25L51 33 47 24Q42 21 40 16Q35 22 19 24L15 33Z"/>'+
+ '<path d="M19 18Q28 18 34 12" stroke="#716977" stroke-width="2"/><path d="M17 27l9-1m12 0 8 1" stroke-width="1.8"/>'+
+ '<rect x="15" y="30" width="15" height="10" rx="4" fill="#f9fbff"/><rect x="34" y="30" width="15" height="10" rx="4" fill="#f9fbff"/><path d="M30 34h4m-12 0v2m20-2v2M28 45q4 3 8-1"/>')+'</svg>';
+}
+function castTabs(id,active){
+ return students.map((s,i)=>'<button data-act="'+modes[i]+'" aria-pressed="'+(i===active)+'">'+
+ avatar(s.face)+'<span class="castLabel">'+(i===1?icon('bolt'):'')+labels[i]+'</span><span class="castName">'+s.name+' · '+yearOf(id,i)+'</span></button>').join('')
+}
+function castIntro(){
+ return '<div class="castIntro">'+students.map((s,i)=>'<div>'+avatar(s.face)+'<div><b>'+s.name+'（'+s.full+'）</b><span>'+labels[i]+'</span><p>'+s.bio+'</p></div></div>').join('')+'</div>'
+}
+
+const avatar=(person)=>{if(person==='nan'||person==='yan')return portrait(person);let hair=['<path d="M9 30Q1 21 10 17Q5 8 19 9Q23 0 34 8Q46 1 49 14Q60 13 55 29L49 35L46 22Q34 27 32 18Q26 27 20 20L12 32Z" fill="#222"/>','<path fill="#222" d="M10 31Q4 9 26 9Q44 1 53 18V34L48 26Q31 25 24 16Q20 24 14 25Z"/><g fill="white"><circle cx="23" cy="33" r="8"/><circle cx="41" cy="33" r="8"/></g><path d="M31 33h2"/>','<path fill="#222" d="M13 42Q2 40 8 20Q10 4 31 7Q55 6 56 31Q61 44 49 47L47 25L35 17L34 26L29 17L15 26Z"/><circle cx="48" cy="10" r="7" fill="#222"/>','<path fill="#222" d="M11 35Q1 23 16 14L15 9L22 10Q47 -4 54 23L50 34L46 22Q34 27 24 20L15 26Z"/>'];return '<svg class="avatar" viewBox="0 0 64 64" fill="none" stroke="#21201f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="'+['#ffdb56','#cbbbfd','#ffc2ae','#b8dafe'][person]+'"/><rect x="11" y="12" rx="21" width="42" height="42" fill="#ffe0c8"/>'+hair[person]+'<path d="M23 32v3m17-3v3" stroke-width="3.6"/><path d="M29 43q4 3 8 -1"/></svg>'};
+function notify(str){clearTimeout(timer);$('#toast').textContent=str;timer=setTimeout(()=>$('#toast').textContent='',2300)}
+function prefs(){root.dataset.theme=state.theme;if(state.size)root.style.setProperty('--fs',state.size+'px');else root.style.removeProperty('--fs')}
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const allIDs=lessons.map((_,i)=>i);
+function menu(ids=allIDs,full=false){
+ return '<div class="menu">'+ids.map(i=>'<button data-act="jump" data-to="'+i+'" '+(current===i?'aria-current="page" class="active"':'')+'><span class="idx">'+n(i)+'</span><span>'+(full?lessons[i].title:lessons[i].short)+'</span>'+(state.read.includes(i)?icon('check'):current===i?icon('next'):'')+'</button>').join('')+'</div>'
+}
+function progress(){return '<div class="progress"><div class="row"><span>全书进度</span><span>'+state.read.length+' / '+count+' 章</span></div><div class="bar"><i style="width:'+state.read.length/count*100+'%"></i></div></div>'}
+function contents(){
+ const i=lessons[current].part,ids=byPart[i];
+ return '<div class="tocHeader"><button data-act="toc" class="ui">'+icon('book')+partName(i)+' ﹀</button><span class="mono">'+n(ids[0])+' — '+n(ids.at(-1))+'</span></div><h3>'+parts[i][0]+'</h3>'+menu(ids)+'<div class="partmove">'+(i?'<button data-act="jump" data-to="'+byPart[i-1][0]+'">← 上一篇</button>':'<button data-act="front">写在前面</button>')+'<button data-act="toc">全书目录</button>'+(i<7?'<button data-act="jump" data-to="'+byPart[i+1][0]+'">下一篇 →</button>':'<button data-act="done">后记 →</button>')+'</div>'+progress()
+}
+function updateNav(){
+ $('#aside').innerHTML=contents();$('#start').textContent=current||state.read.length?'继续阅读':'开始阅读';
+ const saved=state.saved.includes(current);$('#fav').classList.toggle('saved',saved);$('#fav').setAttribute('aria-pressed',saved);$('#fav').title=saved?'取消收藏':'收藏本章';$('#fav').setAttribute('aria-label',$('#fav').title);
+ $('#readcount').textContent=state.read.length+' / '+count+' 章已读';
+ const b=$('#aside .active'),el=$('#aside');
+ if(b&&b.offsetTop+b.offsetHeight>el.clientHeight-42)el.scrollTop=b.offsetTop-el.clientHeight/2;
+}
+const sideLinks=()=>'<div class="sideLinks"><button data-act="front">写在前面</button><button data-act="tools">话术与邮件</button><button data-act="refs">延伸阅读</button><button data-act="done">后记</button></div>';
+const plain=v=>v.replace(/<[^>]+>/g,'');
+const catalog=lessons.map((l,i)=>[n(i),l.title,l.short,l.tag,...(l.subjects||[]),...l.altLeads,l.setting,...l.people,...students.flatMap(s=>[s.name,s.full]),l.take,plain(l.body),...l.how.flat(),...l.thoughts.flat(),...l.result.flat(),...['raw','wild','fixed'].flatMap(k=>l[k].map(x=>x[2])),l.quiz,...l.choices.flatMap(x=>x.slice(0,2)),l.tool,...l.fields.flat(),...letters.filter(x=>x.id===i).map(x=>x.kind+' '+x.text)]);
+function searchInput(id,placeholder){return '<input type="search" class="findBox" id="'+id+'" autocomplete="off" placeholder="'+placeholder+'" aria-label="'+placeholder+'">'}
+function toc(){
+ return sideLinks()+parts.map(([title],i)=>{
+  const ids=byPart[i];
+  const heading='<button class="partJump" data-act="jump" data-to="'+ids[0]+'">'+partArt(i)+'<span>'+partName(i)+'</span><b>'+title+'</b>'+icon('next')+'</button>';
+  return '<section class="tocPart">'+heading+menu(ids,true)+'</section>'
+ }).join('')
+}
+const topics=['请教','催稿','进度','邮件','AI','组会','署名','拒绝'];
+function suggestions(){
+ return '<div class="topics"><b>常用关键词</b><div>'+topics.map(t=>'<button data-topic="'+t+'">'+t+'</button>').join('')+'</div></div>'
+}
+let lastTocScroll=0;
+function showIndex(name){
+ const find=name==='search',from=panel.open?panel.dataset.name:'';
+ if(find)lastTocScroll=from==='toc'?panel.scrollTop:0;
+ const switcher=find?'<button class="ui navToggle" data-act="toc">'+icon('prev')+'返回目录</button>':'<button class="ui navToggle" data-act="search">'+icon('lookup')+'搜索</button>';
+ const title=find?'全书搜索':'全书目录 <small>8 篇 52 章</small>';
+ const field=find?'<div class="searchLine">'+icon('lookup')+searchInput('find','搜章节、对话或邮件')+'</div>':'';
+ const body=find?'<div id="found">'+suggestions()+'</div>':toc();
+ panel.dataset.name=name;
+ panel.innerHTML='<div class="panelTitle"><div class="row"><h2 id="panelTitle">'+title+'</h2>'+switcher+'<button class="iconbtn" data-act="close" aria-label="关闭">'+icon('x')+'</button></div>'+field+'</div>'+body;
+ if(!panel.open)panel.showModal();
+ panel.scrollTop=(!find&&from==='search')?lastTocScroll:0;
+ if(find)$('#find').focus({preventScroll:true});
+ else panel.querySelector('[data-act=close]').focus({preventScroll:true});
+}
+panel.addEventListener('click',e=>{
+ const button=e.target.closest('[data-topic]');if(!button)return;
+ const field=$('#find');field.value=button.dataset.topic;search();field.focus({preventScroll:true})
+});
+function search(){
+ const terms=$('#find').value.trim().toLowerCase().split(/\s+/).filter(Boolean),box=$('#found');
+ panel.scrollTop=0;
+ if(!terms.length){box.innerHTML=suggestions();return}
+ const matches=allIDs.filter(i=>terms.every(w=>catalog[i].some(f=>f.toLowerCase().includes(w))));
+ box.innerHTML='<p class="fine hitCount">'+(matches.length?'找到 '+matches.length+' 章':'没找到。试试短一点的词，比如“改稿”或“借用”。')+'</p>'+matches.map(i=>{
+ const phrase=catalog[i].find(x=>x.toLowerCase().includes(terms[0])),at=phrase.toLowerCase().indexOf(terms[0]),start=Math.max(0,at-20);
+ return '<button class="hit" data-act="jump" data-to="'+i+'"><b>'+n(i)+'　'+lessons[i].title+'</b><span>'+(start?'…':'')+esc(phrase.slice(start,at))+'<mark>'+esc(phrase.slice(at,at+terms[0].length))+'</mark>'+esc(phrase.slice(at+terms[0].length,at+terms[0].length+38))+(phrase.length>at+terms[0].length+38?'…':'')+'</span></button>'}).join('')
+}
+const reference=i=>{const [_,title,url,what]=readingList[i];return '<a target="_blank" rel="noreferrer" href="'+url+'">'+title+' ↗</a><p>'+what+'</p>'};
+function refs(){return '<p class="fine">社区帖子提供当事人的一个视角，不代表整个群体。案例为原创模拟，外部原文需联网打开。</p>'+parts.map((part,i)=>'<div class="refline">'+partArt(i)+'<div>'+reference(i)+'</div></div>').join('')}
+const templates=lessons.map((l,id)=>({id,kind:l.tag,title:l.title,text:l.fields.map(x=>x[1]).join('\n')}));
+const drills=lessons.map((l,id)=>({id,kind:l.tag,title:l.quiz,text:l.choices.find(x=>x[2]===2)[0]}));
+const books=[templates,drills,letters];
+const checklist=['对方能认出我和这件事吗？','我希望对方回答哪个具体问题？','我区分了事实、推测和待确认项吗？','时间要求是客观截止，还是我的期望？','我能兑现自己写下的承诺吗？','我给对方留了不同意或改期的空间吗？','收件人、抄送和历史邮件都核对了吗？','附件是对的版本吗？收件人能打开吗？','截图里有私人信息或未公开内容吗？','对方回复后，下一步由谁做？'];
+let toolTab=0;
+function mailRows(id){
+ return '<div class="mailList"><b>拆一封完整的邮件</b>'+letters.map((x,k)=>x.id===id?'<button class="row" data-act="letter" data-to="'+k+'">'+x.kind+icon('next')+'</button>':'').join('')+'</div>'
+}
+function toolsView(){
+ return '<div class="tooltabs">'+['消息 52','接招 52','邮件 10','自查'].map((name,k)=>'<button data-act="tooltab" data-to="'+k+'" aria-pressed="'+(toolTab===k)+'">'+name+'</button>').join('')+'</div><div id="toolList"></div>'
+}
+function toolItems(){
+ let el=$('#toolList');
+ if(toolTab===3){el.innerHTML='<h3>发出之前，三十秒自查</h3>'+checklist.map(x=>'<label><input type="checkbox">'+x+'</label>').join('')+'<div class="row"><span class="fine" id="checkStatus">已核对 0 / 10</span><button class="simple" data-act="clearList">重新检查</button></div>';return}
+ el.innerHTML=searchInput('findExample',['搜场景或消息，例如 借用、进度','搜练习或参考回应','搜邮件，例如 英文、开题、附件'][toolTab])+'<div id="toolResults"></div>';filterTools()
+}
+function filterTools(){
+ const q=$('#findExample').value.trim().toLowerCase();
+ $('#toolResults').innerHTML=books[toolTab].map((x,i)=>[x.kind,x.title,x.text,n(x.id)].join(' ').toLowerCase().includes(q)?'<button class="hit" data-act="openExample" data-to="'+i+'"><b>'+n(x.id)+'　'+esc(x.kind)+'</b><span>'+esc(x.title)+'</span></button>':'').join('')||'<p class="fine">没有匹配项，试试“老师”。</p>'
+}
+function fillMailExample(x){
+ const [subject,...rest]=x.text.split('\n');
+ $('#sampleTitle').value=subject.replace(/^主题：/,'');
+ $('#sample').value=rest.join('\n').trimStart();
+}
+function mailExample(x,i){
+ openPanel(x.kind,'<div class="fine">邮件草稿 · 示例中的姓名和附件请自行核实，关闭后不保存。</div><div class="ml-draft"><div class="ml-caption">'+mg('envelope')+' 新邮件</div><label class="ml-field">主题<textarea id="sampleTitle" rows="2" aria-label="邮件主题"></textarea></label><textarea id="sample" class="ml-text" aria-label="邮件正文"></textarea><div class="ml-actions row"><button class="simple" data-act="restoreExample" data-to="'+i+'">恢复示例</button><button class="ui" id="copyLetter" data-act="copyExample">'+icon('copy')+'复制邮件</button></div></div><p class="fine" id="exampleNote" role="status"></p><div class="partmove"><button data-act="backTools">← 返回列表</button><button data-act="jump" data-to="'+x.id+'">去第 '+n(x.id)+' 章 →</button></div>','mailExample');
+ fillMailExample(x);
+ const el=$('#sample');el.style.height=Math.min(el.scrollHeight+10,innerHeight*.42)+'px'
+}
+function viewExample(i){
+ const x=books[toolTab][i];const isMail=toolTab===2;
+ if(isMail||toolTab===0&&lessons[x.id].part===3)return mailExample(x,i);
+ openPanel(x.kind,'<div class="example"><div class="fine">'+(isMail?'邮件主题与正文 · 示例中的人名、题名和附件请自行核实':toolTab===1?esc(x.title):'来自第 '+n(x.id)+' 章 · '+esc(x.title))+'</div><textarea aria-label="修改范例" id="sample"></textarea><div class="row"><button class="simple" data-act="restoreExample" data-to="'+i+'">恢复示例</button><button class="outline ui" data-act="copyExample">'+icon('copy')+'复制'+(isMail?'邮件':'文字')+'</button></div><p id="exampleNote" role="status" class="fine">仅在当前窗口编辑，关闭后不保存。</p><div class="partmove"><button data-act="backTools">← 返回列表</button><button data-act="jump" data-to="'+x.id+'">去第 '+n(x.id)+' 章 →</button></div></div>','example');
+ const sample=$('#sample');sample.value=x.text;sample.style.height=Math.min(Math.max(sample.scrollHeight+12,175),innerHeight*.46)+'px'
+}
+function openPanel(title,content,name){
+ panel.dataset.name=name;
+ panel.innerHTML='<div class="row panelTitle"><h2 id="panelTitle">'+title+'</h2><button class="iconbtn" aria-label="关闭" data-act="close">'+icon('x')+'</button></div>'+content;
+ if(!panel.open)panel.showModal();panel.scrollTop=0;
+}
+document.addEventListener('input',e=>{
+ const el=e.target;
+ if(el.id==='find')search();
+ if(el.id==='findExample')filterTools();
+ if(el.matches('#toolList input[type=checkbox]'))$('#checkStatus').textContent='已核对 '+document.querySelectorAll('#toolList :checked').length+' / 10';
+});
+async function copyExample(){
+ const el=$('#sample'),status=$('#exampleNote');if(!el.value.trim()){status.textContent='请先填写内容。';return}
+ const title=$('#sampleTitle');
+ if(title&&!title.value.trim()){status.textContent='请填写邮件主题。';return}
+ const payload=title?'主题：'+title.value.trim()+'\n\n'+el.value:el.value;
+ try{await navigator.clipboard.writeText(payload);status.textContent='已复制。发出前请核对姓名、时间和附件。'}
+ catch{
+  const f=document.createElement('textarea');f.value=payload;f.readOnly=true;f.style.cssText='position:fixed;left:-9999px';panel.append(f);f.select();let ok=false;try{ok=document.execCommand('copy')}catch{}f.remove();
+  if(!ok){const x=panel.querySelector('.copyText')||document.createElement('textarea');x.className='copyText';x.value=payload;panel.append(x);x.select()}
+  status.textContent=ok?'已复制。':'已选中文字，可手动复制。'
+ }
+}
+const modes=['raw','wild','fixed'],labels=['常见迷惑行为','整顿示例','专业救场'];
+const mailGlyphs={
+ envelope:'M3 4h18v16H3z M3 5l9 8 9-8',
+ inbox:'M2 13l4-9h12l4 9v7H2z M2 13h6l2 3h4l2-3h6',
+ sent:'M2 10 22 2l-8 20-3-9z M11 13 22 2',
+ down:'m6 9 6 6 6-6',up:'m6 15 6-6 6 6',
+ clip:'M20 11l-9.5 9.5a5.5 5.5 0 0 1-7.8-7.8L13 2.4a4 4 0 0 1 5.7 5.7L9 17.8a2.3 2.3 0 0 1-3.2-3.2l9-9',
+ search:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0ZM15 15l6 6'
+};
+const mg=k=>'<svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="'+mailGlyphs[k]+'"/></svg>';
+const pup='<svg class="avatar" aria-hidden="true" viewBox="0 0 64 64" fill="none" stroke="#29231f" stroke-width="2.5" stroke-linecap="round"><circle cx="32" cy="32" r="30" fill="#ffdc76"/><path d="M12 31Q11 13 32 13Q53 13 52 31L51 41Q49 53 32 53Q15 53 13 41Z" fill="#fff5dc"/><path d="M23 15Q6 9 6 32Q8 43 15 35ZM41 15Q58 9 58 32Q56 43 49 35Z" fill="#af6d44"/><path d="M22 29v3m20-3v3" stroke-width="4"/><path d="M28 37Q32 35 36 37Q32 44 28 37" fill="#28231f"/><path d="M26 42q3 5 6-2 3 7 6 2"/></svg>';
+function mailInfo(id,m,p){
+ const l=lessons[id],anon=id===21&&m===0;
+ const names=[anon?'这周一定早睡':students[m].full,l.people[1]];
+ const emails=[anon?'zzz@campus.example':students[m].email,l.address];
+ const cc=id===23&&m!==2?['赵老师','周师兄',...Array.from({length:15},(_,i)=>'项目成员 '+(i+1)),...(m===1?['院长']:[])]:[];
+ const subject=l.subjects[m],file=m===2?l.file:'';
+ const rows=l[modes[m]].map(([time,who,body],i)=>{
+  const multi=!i&&cc.length>0;
+  return {who,body,time,from:names[who],addr:emails[who],to:names[1-who],dest:emails[1-who],cc:multi?cc:[],file:i?'':file,face:who?l.face:anon?-1:students[m].face,subject:i&&!subject.startsWith('Re:')?'Re: '+subject:subject};
+ });
+ return {subject,names,rows,folder:p?'收件箱':'已发送'}
+}
+const mailAvatar=a=>a===-1?pup:avatar(a);
+function mailThread(id,m,p,tabs){
+ const l=lessons[id],{subject,rows,folder,names}=mailInfo(id,m,p);
+ const item=(r,i)=>{
+  const cc=r.cc.length;
+  const line=cc?'<span class="ml-cc">抄送 '+(m===1?'院长等 ':'')+cc+' 人</span>':'';
+  return `<article class="ml-note">
+  <div class="ml-head">${mailAvatar(r.face)}<div class="ml-by">
+   <div class="ml-sender"><b>${r.from}</b>${r.who===p?'<small>我</small>':''}<span>&lt;${r.addr}&gt;</span></div>
+   <button class="ml-to" data-mail="meta" aria-expanded="false" aria-label="查看收件人与抄送详情">发给 ${r.to}${line}${mg('down')}</button>
+  </div><button class="ml-fold" aria-expanded="true" aria-label="折叠第 ${i+1} 封邮件" data-mail="fold"><time>${r.time}</time>${mg('down')}</button></div>
+  <div class="ml-meta" hidden>
+    <div>发件人　${r.from} &lt;${r.addr}&gt;</div><div>收件人　${r.to} &lt;${r.dest}&gt;</div>
+    <div>抄　送　${cc?r.cc.join('、')+'（共 '+cc+' 人）':'无'}</div>
+    <div>主　题　${r.subject}</div>
+  </div>
+  <div class="ml-content"><div class="ml-body">${r.body}</div>
+  ${r.file?'<button class="ml-file" data-mail="file">'+mg('clip')+r.file+'<span>预览</span></button>':''}</div>
+  <div class="ml-snippet" hidden>${r.body.replace(/\s+/g,' ')}</div>
+  </article>`
+ };
+ return `<div class="casebar"><b>${mg('envelope')}校园邮箱</b><div class="switch modes" role="group" aria-label="三种应对方式">${tabs}</div></div>
+ <div class="ml-app">
+  <div class="ml-tools">
+   <button class="ui ml-folder" data-mail="folder" title="查看${folder}">${mg(p?'inbox':'sent')}${folder}${mg('down')}</button>
+   <span class="ml-account">${names[p]}</span>
+   <button class="ui ml-write" data-mail="write" aria-label="以${students[m].name}的身份写邮件" title="以${students[m].name}的身份写邮件">${icon('edit')}<span>写邮件</span></button>
+   <button class="ui" data-act="swap">${icon('swap')}看${l.roles[1-p]}视角</button>
+   <button class="ui ml-poster" data-act="poster" aria-label="生成分享图">${icon('share')}<span>分享图</span></button>
+  </div>
+  <div class="ml-subject"><b>${subject}</b><span>${rows.length} 封</span></div>
+  ${rows.map(item).join('')}
+ </div>`
+}
+const inboxExtras=[
+ ['林可','申请表的签字页放在附件了，麻烦您查收。','10:15'],
+ ['一只小熊','请问这周还开组会吗？','10:03'],
+ ['周明','我是周明。读书会场地已经订好了。','09:53'],
+ ['小叶','您方便时能否帮我看一下第三页的图？','09:41'],
+ ['秦禾','感谢您昨天的建议，已改好图注。','09:30'],
+ ['早点毕业','我想申请旁听本学期的研究方法课。','08:47']
+];
+function mailFolder(query=''){
+ const {mode:m,pov:p}=views[current],l=lessons[current],box=mailInfo(current,m,p);
+ const hunt=current===21&&p===1;
+ const entries=hunt?inboxExtras.map(([name,body,time],i)=>({name,body,time,subject:'老师您好',face:i%3+1,addr:'reader'+(i+1)+'@campus.example'})):[];
+ for(const k of hunt?[m]:[0,1,2]){
+  const first=mailInfo(current,k,p).rows[0];
+  entries.splice(hunt?5:k,0,{...first,name:p?first.from:first.to,addr:p?first.addr:first.dest,face:p?first.face:l.face,k})
+ }
+ openPanel(box.folder+' · '+box.names[p],'<p class="fine">'+(hunt?'搜“开题”，再切换写法，看看谁的预约信能被找到。':'同一场景的三种写法，点开一封查看往来。')+'</p>'+(hunt?'<div class="ml-variants">'+labels.map((t,i)=>'<button aria-pressed="'+(i===m)+'" data-variant="'+i+'">'+t+'</button>').join('')+'</div>':'')+'<div class="ml-search">'+mg('search')+searchInput('mlQuery','搜索发件人、收件人、主题或正文')+'</div><div id="mlList"></div>','mailbox');
+ const input=$('#mlQuery'),list=$('#mlList');
+ function filter(){
+  const q=input.value.trim().toLowerCase();
+  list.replaceChildren();
+  for(const entry of entries){
+   const {name,body,time,subject,k,face,addr}=entry;
+   if(![name,body,subject,addr,k===undefined?'陈老师':entry.from+' '+entry.to].join(' ').toLowerCase().includes(q))continue;
+   const btn=document.createElement('button');btn.className='ml-listitem';
+   btn.innerHTML=mailAvatar(face)+'<span><b>'+name+'</b><span>'+subject+'</span><small>'+body.replace(/\s+/g,' ')+'</small></span><time>'+(hunt?time:labels[k])+'</time>';
+   btn.onclick=()=>{
+    if(k===undefined){openPanel(subject,'<p class="fine">'+name+' &lt;'+addr+'&gt;　'+time+'</p><p class="ml-other">'+body+'</p><button class="ui outline" data-mail="folder">返回收件箱</button>','othermail');return}
+    panel.close();views[current].mode=k;chat();syncAddress();$('#scene').scrollIntoView({block:'start'})
+   };
+   list.append(btn)
+  }
+  if(!list.childElementCount)list.innerHTML='<p class="ml-other">没有找到邮件。'+(hunt&&m===0?'小满用了小狗头像，邮件里连“开题”两个字也没写。':'换一个关键词试试。')+'</p>';
+ }
+ input.value=query;input.oninput=filter;filter();
+ for(const btn of panel.querySelectorAll('[data-variant]'))btn.onclick=()=>{
+  const q=input.value;views[current].mode=Number(btn.dataset.variant);chat();syncAddress();mailFolder(q)
+ }
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-mail]');if(!b)return;
+ const a=b.dataset.mail,article=b.closest('.ml-note');
+ if(a==='folder')return mailFolder();
+ if(a==='write'){
+  return practice.open(false)
+ }
+ if(a==='file')return openPanel('附件预览','<div class="front"><p class="fine">睡眠项目_选题说明.pdf　·　模拟附件　1 / 1</p><h3>睡眠与专注力研究 · 选题说明</h3><p>开题时，是否只讨论自评睡眠和自评专注力的关系？</p><p>我的建议是先聚焦自评量表。目前的问卷里没有设备记录，无法直接比较两种测量方法。</p><p>面谈希望确认研究范围，以及是否把设备测量的文献放在背景部分。</p><p class="sign">顾子言</p></div>','file');
+ if(a==='meta'){
+  const meta=article.querySelector('.ml-meta');meta.hidden=!meta.hidden;b.setAttribute('aria-expanded',!meta.hidden)
+ }
+ if(a==='fold'){
+  const body=article.querySelector('.ml-content');body.hidden=!body.hidden;article.querySelector('.ml-snippet').hidden=!body.hidden;
+  b.setAttribute('aria-expanded',!body.hidden);b.setAttribute('aria-label',b.getAttribute('aria-label').replace(/展开|折叠/,body.hidden?'展开':'折叠'))
+ }
+});
+
+function chat(){
+ const l=lessons[current],v=views[current]??={mode:0,pov:0},p=v.pov,m=v.mode,other=l.face;
+ const student=students[m],people=[student.name,l.people[1]];
+ $('.lead').textContent=l.altLeads[m];
+ const studio=$('#studio');
+ if(studio.dataset.student!==undefined&&studio.dataset.student!==String(m))practice.paint();
+ const body=l.part===3?null:l[modes[m]].map(([time,person,line])=>'<div class="msg '+(p===person?'self':'')+'">'+avatar(person?other:student.face)+'<div><span class="who">'+people[person]+'　'+time+'</span><div class="talk">'+line+'</div></div></div>').join('');
+ const tabs=castTabs(current,m);
+ const [headline,analysis]=l.result[m],next=(m+1)%3;
+ $('#scene').dataset.mode=m;
+ $('#scene').setAttribute('aria-label',l.part===3?'模拟邮件往来':'模拟对话');
+ $('#scene').innerHTML=(l.part===3?mailThread(current,m,p,tabs):'<div class="casebar"><b>'+icon('chat')+([2,26,30,33].includes(current)?'组会现场':[14,28,31,32,38].includes(current)?'现场对话':l.part===3?'邮件往来':'聊天现场')+'</b><div class="switch modes" role="group" aria-label="三种应对方式">'+tabs+'</div></div>'+
+ '<div class="chat"><div class="chatHead"><span>'+l.setting+'<span class="povText"> · '+l.roles[p]+'视角</span></span><span class="shareEntry"><button class="ui" data-act="swap">'+icon('swap')+'看'+l.roles[1-p]+'视角</button><button class="ui gen" aria-label="生成分享图" data-act="poster">'+icon('share')+'<span><span class="long">生成</span>分享图</span></button></span></div>'+
+ body+'</div>')+
+ '<div class="thought">'+avatar(p?other:student.face)+'<div><b>'+people[p]+'的内心OS</b>'+l.thoughts[m][p]+'</div></div>'+
+ '<div class="verdict"><b>'+headline+'</b><p>'+analysis+'</p><div class="verdictActions"><button class="ui" data-act="compare">再看'+labels[next]+icon('next')+'</button><button class="ui gen" data-act="poster">'+icon('share')+'生成分享图</button></div></div>';
+}
+const practice=(()=>{
+ const sessions=new Map(),active=new Set();
+ const html=l=>`<button class="choice customChoice" data-act="custom" aria-pressed="false" aria-controls="studio"><b>D</b><span>我自己回</span><span class="dHint">${l.part===3?mg('envelope')+'练习回信':icon('chat')+'练习对话'} · ${l.practice.name}</span></button>`;
+ function session(id){
+  const quiz=active.has(id),mode=views[id]?.mode||0,student=students[mode],key=id+':'+quiz+':'+mode;
+  const personal=t=>t.replaceAll('许小满',student.full).replaceAll('小满',student.name).replaceAll('顾子言',student.full).replaceAll('本组博三','本组'+yearOf(id,mode)).replaceAll('学院的博士生','学院的'+(mode===2?'博士生':'硕士生'));
+  if(!sessions.has(key)){
+   const l=lessons[id],d=l.practice,mail=l.part===3;
+   const role=quiz?d.name:l.people[1],face=quiz?d.face:l.face,room=quiz?d.room:'';
+   const example=quiz?(d.sample||l.choices.find(c=>c[2]===2)[0]):mail?l.fields[1][1]:l.fields.map(f=>f[1]).join('\n');
+   const envelope=mail?{to:role+' <'+(quiz?d.addr:l.address)+'>',cc:'',subject:personal(quiz?d.subject:l.fields[0][1])}:null;
+   const opening=quiz?[[d.outgoing?'上封邮件':'刚才',d.outgoing?0:1,personal(d.opening),mail?{...envelope,subject:d.original||envelope.subject.replace(/^Re:\s*/, '')}:null]]:[];
+   sessions.set(key,{key,id,quiz,role,face,room,mode,student,example:personal(example),mail,opening,envelope,meta:{...envelope},draft:quiz?'':personal(example)});
+  }
+  return sessions.get(key)
+ }
+ function drawLog(s){
+  const log=$('.dLog'),rows=s.opening;
+  log.hidden=!rows.length;
+  for(const [time,who,msg,meta] of rows){
+   const el=document.createElement('div'),name=who?s.role:s.mail?s.student.full:'我';
+   el.className=s.mail?'threadMail':'msg'+(who?'':' self');
+   el.innerHTML=avatar(who?s.face:s.student.face)+'<div><span class="who"></span>'+(s.mail?'<div class="threadSubject"></div><div class="threadTo"></div>':'')+'<div class="talk"></div></div>';
+   el.querySelector('.who').textContent=name+'　'+time;
+   if(s.mail){
+    el.querySelector('.threadSubject').textContent=(who&&time!=='刚才'?'Re: ':'')+(who?meta.subject.replace(/^Re:\s*/i,''):meta.subject);
+    el.querySelector('.threadTo').textContent='收件人　'+(who?s.student.full:meta.to)+(who||!meta.cc?'':'　抄送　'+meta.cc)
+   }
+   el.querySelector('.talk').textContent=msg;log.append(el)
+  }
+  log.scrollTop=log.scrollHeight
+ }
+ function paint(){
+  const s=session(current),l=lessons[current],box=$('#studio');
+  if(!box)return;
+  const {mail,role,quiz,room}=s;
+  const cap=mail?600:240,maxLines=mail?16:5;
+  $('.customChoice').setAttribute('aria-pressed',quiz);
+  box.dataset.student=String(s.mode);
+  box.className='editor'+(mail?' ml-compose':'');
+  const title=mail?'校园邮箱':room||'私聊';
+  const fields=mail?`<div class="ml-field">发件人<span id="draftSender">${s.student.full} &lt;${s.student.email}&gt;</span></div>
+   <label class="ml-field">收件人<input id="mlRecipient" autocomplete="off" maxlength="140"></label>
+   <label class="ml-field">抄送<input id="mlCopy" autocomplete="off" maxlength="240" placeholder="可选"></label>
+   <label class="ml-field">主题<textarea id="dSubject" rows="1" maxlength="140" aria-label="邮件主题"></textarea></label>`:'';
+  const prompt=mail?'写下你想发给'+role+'的邮件…':'回复'+role+'…';
+  const body=`<textarea id="dInput" class="${mail?'ml-text':''}" aria-label="${mail?'邮件正文':'写下你的回复'}" rows="${mail?(quiz?5:8):3}" maxlength="${cap}" placeholder="${prompt}" spellcheck="false" autocomplete="off"></textarea>`;
+  const draft=`<div class="dWriter">${fields}${body}
+   ${mail&&!quiz&&l.file?'<div class="ml-remind">'+mg('clip')+' 范例附件　'+l.file+'（仅示意）</div>':''}
+   <div class="editTools"><button type="button" id="dSample" class="simple">${quiz?'带入示例':'恢复示例'}</button><span id="dCount"></span>
+   <button id="copy" class="ui" data-act="copy">${icon('copy')}复制${mail?'邮件':'消息'}</button></div>
+   <div id="dNotice" role="status"></div>
+   </div>`;
+  box.innerHTML=`<div class="deskTitle"><h3>${icon('edit')}${quiz?(mail?'写一封回信':'换你回一句')+' · '+l.tag:l.tool}</h3>
+   <div class="deskTabs"><button aria-pressed="${quiz}" id="dQuiz">接着答题</button><button aria-pressed="${!quiz}" id="dExample">改写示例</button></div></div>
+   <div class="dWindow ${mail?'ml-draft':''}"><div class="dTop ${mail?'ml-caption':''}">${mail?mg('envelope'):avatar(s.face)}<div><b>${title} · ${role} <small>草稿练习</small></b></div></div>
+   <div class="dLog" role="log" aria-label="本题往来"></div>
+   ${draft}
+   </div>
+   <details class="ml-preview"><summary>查看${mail?'邮件':'消息'}预览</summary><p id="preview"></p></details>
+   <div class="dBar"><button id="dReset" class="simple">重新练习</button></div>
+   <p class="hint dPrivacy">在这里练习写回复。内容只留在当前页面，刷新后清空。需要保留时请先复制。</p>`;
+  drawLog(s);
+  $('#dQuiz').onclick=()=>show(true);
+  $('#dExample').onclick=()=>show(false);
+  const reset=$('#dReset');
+  reset.onclick=()=>{
+   if(reset.textContent==='重新练习'){
+    reset.textContent='确认清空';setTimeout(()=>reset.textContent='重新练习',3500);return
+   }
+   sessions.delete(s.key);paint()
+  };
+
+  const input=$('#dInput'),sample=$('#dSample'),notice=$('#dNotice');
+  const metaFields=mail?{to:$('#mlRecipient'),cc:$('#mlCopy'),subject:$('#dSubject')}:{};
+  function update(){
+   s.draft=input.value;
+   let text=s.draft.trim(),err='';
+   if(mail){
+    for(const [k,el] of Object.entries(metaFields))s.meta[k]=el.value.trim();
+    const {to,cc,subject}=s.meta;
+    const el=metaFields.subject;el.style.height='auto';el.style.height=Math.max(45,el.scrollHeight)+'px';
+    if(!to||!subject||subject.includes('\n'))err='请填写收件人和单行主题。';
+    text=text&&'收件人：'+to+'\n'+(cc?'抄送：'+cc+'\n':'')+'主题：'+subject+'\n\n'+text
+   }
+   if(s.draft.split('\n').length>maxLines||s.draft.length>cap)err='每次最多写 '+cap+' 个字符、'+maxLines+' 行。';
+   $('#preview').textContent=text||'写好后，在这里预览。';
+   $('#copy').disabled=!text||!!err;
+   $('#dCount').textContent=s.draft.length+' / '+cap;
+   notice.textContent=err||'';
+  }
+  function edit(){reset.textContent='重新练习';update()}
+  for(const [k,el] of Object.entries(metaFields)){el.value=s.meta[k];el.oninput=edit}
+  input.value=s.draft;input.oninput=edit;
+
+  sample.onclick=()=>{
+   if(input.value.trim()&&input.value!==s.example&&sample.textContent!=='确认替换'){
+    const old=sample.textContent;sample.textContent='确认替换';setTimeout(()=>sample.textContent=old,3500);return
+   }
+   input.value=s.example;sample.textContent='恢复示例';
+   for(const [k,el] of Object.entries(metaFields))el.value=s.envelope[k];
+   edit();input.focus({preventScroll:true})
+  };
+  update();
+ }
+ function show(quiz=true){
+  if(quiz){delete answers[current];active.add(current)}else active.delete(current);
+  paintQuiz();
+  $('#studio').scrollIntoView({block:'start'});$('#dInput')?.focus({preventScroll:true})
+ }
+ function anchor(){
+  const m=location.hash.match(/^#practice-(\d+)$/);if(!m)return;
+  const id=Number(m[1])-1;if(!lessons[id])return;
+  if($('#sharePanel')?.open)$('#sharePanel').close();
+  active.add(id);delete answers[id];go(id);
+  history.replaceState(null,'','#practice-'+(id+1));
+  $('.tryout').scrollIntoView({behavior:'instant',block:'start'})
+ }
+ return {html,paint,open:show,close(){active.delete(current)},anchor};
+})();
+
+function paintQuiz(){
+ let l=lessons[current],v=answers[current];
+ practice.paint();document.querySelectorAll('.choice[data-act=answer]').forEach((b,i)=>{b.setAttribute('aria-pressed',i===v);b.classList.toggle('good',l.choices[i][2]===2);b.classList.toggle('joke',l.choices[i][2]===1)});
+ $('.feedback').innerHTML=v===undefined?'':'<b>'+labels[l.choices[v][2]]+'</b><p>'+l.choices[v][1]+'</p>'
+}
+function render(){
+ const l=lessons[current],last=current===count-1,part=l.part;
+ $('#chapter').style.setProperty('--accent',l.color);
+ $('#chapter').innerHTML='<div class="mobile"><button class="ui" data-act="toc">'+icon('book')+'' +partName(part)+' · '+l.tag+' ﹀</button><span id="readcount"></span></div>'+
+ '<div class="sectionTitle"><span class="bigNumber">'+n(current)+'</span><h2>'+l.title+'</h2><button class="iconbtn" id="fav" data-act="save">'+icon('bookmark')+'</button></div><p class="lead">'+l.lead+'</p><section class="scene" id="scene" aria-label="模拟对话" aria-live="polite"></section>'+
+ '<h3>'+l.take+'</h3><p>'+l.body+'</p><ul class="tips">'+l.how.map(([a,b],i)=>'<li><span class="tipNo">'+(i+1)+'</span><div><b>'+a+'</b><p>'+b+'</p></div></li>').join('')+'</ul>'+
+ (part===3?mailRows(current):'')+
+ '<section class="tryout"><h3>'+icon('quiz')+'换你接招</h3><p>'+l.quiz+'</p><div class="choices">'+l.choices.map(([c],i)=>'<button class="choice" data-act="answer" data-to="'+i+'"><b>'+'ABC'[i]+'</b><span>'+c+'</span></button>').join('')+practice.html(l)+'</div><div class="feedback" role="status"></div><section id="studio" class="editor"></section></section>'+
+ '<details><summary>本章取材与说明</summary><p>人物、对话与内心独白均为原创模拟，方便从两边理解同一件事。'+(l.source?'延伸阅读　<a href="'+l.source[1]+'" target="_blank" rel="noopener noreferrer">'+l.source[0]+' ↗</a>。'+l.source[2]:'研究项目及数据均为虚构。</p>'+reference(part)+'<p>')+'</p></details>'+
+ (byPart[part].at(-1)===current?'<div class="bookend">'+partArt(part)+'<div><p class="fine">'+partName(part)+' · 留一句给自己</p><b>'+notes[part]+'</b></div></div>':'')+
+ '<div class="row end"><button class="ui simple" data-act="'+(current?'prev':'home')+'">'+icon('prev')+(current?'上一章':'封面')+'</button><button data-act="next" class="ui primary">'+(last?'读完本章 · 后记':'读完本章 · 下一章')+icon(last?'check':'next')+'</button></div>';
+ updateNav();chat();paintQuiz()
+}
+function switcher(label,key,values){return '<div class="row setting"><b>'+label+'</b><div class="switch">'+values.map(([value,title])=>'<button data-act="pref" data-key="'+key+'" data-value="'+value+'" aria-pressed="'+(state[key]===value)+'">'+title+'</button>').join('')+'</div></div>'}
+function popup(name){
+ let title='',content='';
+ if(name==='toc'||name==='search')return showIndex(name);
+ if(name==='tools'){title='实用工具箱';content=toolsView()}
+ if(name==='front'){title='写在前面';content=foreword.replace('{{CAST}}',castIntro())+'<button class="primary ui" data-act="jump" data-to="0">从第一章开始 →</button>'}
+ if(name==='refs'){title='延伸阅读';content=refs()}
+ if(name==='favorites'){title='我的收藏';content=state.saved.length?menu(state.saved):'<div class="empty">'+icon('bookmark')+'点章节标题旁的书签，把想再读的章节留在这里。</div>'}
+ if(name==='settings'){title='阅读设置';content=switcher('正文字号','size',[[16,'小'],[0,'默认'],[20,'大'],[22,'特大']])+switcher('页面底色','theme',[['paper','暖纸'],['white','纯白']])+'<p class="fine">'+(disk?'阅读进度、收藏和偏好保存在当前浏览器中。':'当前浏览器限制本地存储，进度仅在本次阅读期间有效。')+'改写的消息不会存入浏览器。<br>可用 ← 和 → 键切换章节。</p>'}
+ if(name==='done'){
+  title=state.read.length===count?'全书读完啦！':'后记';
+  const missing=allIDs.filter(x=>!state.read.includes(x));
+  content=afterword+progress()+'<div class="toolJump">'+(missing.length?'<button data-act="jump" data-to="'+missing[0]+'">接着读第 '+n(missing[0])+' 章</button>':'')+'<button data-act="favorites">我的收藏</button><button data-act="tools">工具箱</button><button data-act="home">返回封面 ↑</button></div>'
+ }
+ openPanel(title,content,name);if(name==='tools')toolItems()
+}
+function syncAddress(){
+ const v=views[current];if(!v)return;
+ try{history.replaceState(null,'','#scene-'+(current+1)+'-'+v.mode+'-'+v.pov)}catch{}
+}
+function go(i){if(i<0||i>=count)return;if(panel.open)panel.close();current=state.last=i;remember();render();$('#chapter').focus({preventScroll:true});$('#book').scrollIntoView({behavior:'instant',block:'start'});syncAddress()}
+async function copy(){
+ const text=$('#preview').textContent;
+ const folded=$('.ml-preview');
+ try{await navigator.clipboard.writeText(text);notify('已复制，请核对后再发送')}catch{
+ if(folded)folded.open=true;const s=getSelection(),r=document.createRange();r.selectNodeContents($('#preview'));s.removeAllRanges();s.addRange(r);let ok=false;try{ok=document.execCommand('copy')}catch{}
+ if(ok)s.removeAllRanges();notify(ok?'已复制，请核对后再发送':'已选中消息，请手动复制')
+ }}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]');if(!b)return;
+ const {act,key,value,to}=b.dataset;
+ if(act==='tooltab'){toolTab=Number(to);return popup('tools')}
+ if(act==='letter'){toolTab=2;return viewExample(Number(to))}
+ if(act==='openExample')return viewExample(Number(to))
+ if(act==='restoreExample'){const x=books[toolTab][Number(to)];if($('#sampleTitle'))fillMailExample(x);else $('#sample').value=x.text;$('#exampleNote').textContent='已恢复示例。';return}
+ if(act==='copyExample')return copyExample();
+ if(act==='clearList')return toolItems();
+ if(act==='backTools')return popup('tools');
+ if(['toc','search','settings','favorites','front','refs','done','tools'].includes(act))return popup(act);
+ if(act==='close')return panel.close();
+ if(act==='home'){panel.close();return window.scrollTo({top:0})}
+ if(act==='pref'){state[key]=key==='size'?Number(value):value;remember();prefs();b.parentElement.querySelectorAll('button').forEach(btn=>btn.setAttribute('aria-pressed',btn===b));return}
+ if(act==='start'){views[current]={mode:0,pov:0};return go(current)}
+ if(act==='chaos'){views[current]={mode:1,pov:0};return go(current)}
+ if(act==='jump')return go(Number(to));
+ if(act==='prev')return go(current-1);
+ if(act==='next'){if(!state.read.includes(current))state.read.push(current);remember();updateNav();return current===count-1?popup('done'):go(current+1)}
+ if(act==='save'){let existing=state.saved.includes(current);state.saved=existing?state.saved.filter(i=>i!==current):[...state.saved,current];remember();updateNav();notify(existing?'已取消收藏':'已收藏第 '+n(current)+' 章');return}
+ if([...modes,'swap','compare'].includes(act)){
+   const v=views[current];
+   if(act==='swap')v.pov^=1;
+   else v.mode=act==='compare'?(v.mode+1)%3:modes.indexOf(act);
+   chat();syncAddress();
+   const target=act==='swap'?'swap':modes[v.mode];
+   document.querySelector('[data-act="'+target+'"]').focus({preventScroll:true});
+   if(act==='compare')$('#scene').scrollIntoView({block:'start'});
+   return
+ }
+ if(act==='custom')return practice.open();
+ if(act==='answer'){practice.close();answers[current]=Number(to);return paintQuiz()}
+ if(act==='copy')return copy();
+
+});
+panel.addEventListener('click',e=>{if(e.target===panel){let r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)panel.close()}});
+document.addEventListener('keydown',e=>{if(panel.open||$('#sharePanel').open||e.target.matches('textarea,input')||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==='/'){e.preventDefault();popup('search');return}if(e.key==='ArrowRight')go(current+1);if(e.key==='ArrowLeft')go(current-1)});
+prefs();remember();render();
