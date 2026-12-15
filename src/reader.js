@@ -47,17 +47,15 @@ function remember(){
  const data={...state,last:storeIndex(state.last),saved:state.saved.map(storeIndex),read:state.read.map(storeIndex)};
  try{localStorage.setItem(saveKey,JSON.stringify(data))}catch{disk=false}
 }
-let current=state.last,answers={},views={},timer;
+// 00 是首页序言，保留上次读到的正文章节供「继续阅读」使用。
+const FRONT=-1;
+const canResume=()=>state.started||state.last>0||state.read.length>0;
+let current=FRONT,views={},timer;
 const students=[
- {name:'小满',full:'许小满',grade:'研一',face:0,email:'xiaoman@lab.example',bio:'刚读硕士，手机备忘录里躺着六个版本的“老师好”。他最怕打扰别人，偏偏常常把正事留到最后。'},
- {name:'阿南',full:'叶南',grade:'研一',face:'nan',email:'ye.nan@lab.example',bio:'和小满同届，刚进组就当上了群里的表情包供应商。发言太快，常常刚按下发送，才发现导师也在群里。'},
- {name:'子言',full:'顾子言',grade:'博三',face:'yan',email:'ziyan@lab.example',bio:'读博第三年，带过两届新人。第一次催稿时也连发过三个问号。现在他先想一件事，“对方读完，能直接回我哪句话？”'}
+ {name:'小满',tagline:'刚出厂的 i 人，开口先打草稿',full:'许小满',face:0,email:'xiaoman@lab.example',bio:'手机备忘录里躺着六个版本的“老师好”。他最怕打扰别人，偏偏常常把正事留到最后。'},
+ {name:'阿南',tagline:'这是零零后来整顿职场了！',full:'叶南',face:'nan',email:'ye.nan@lab.example',bio:'刚进组就当上了群里的表情包供应商。发言太快，常常刚按下发送，才发现导师也在群里。'},
+ {name:'子言',tagline:'专业救火队员！',full:'顾子言',face:'yan',email:'ziyan@lab.example',bio:'带过不少新人。第一次催稿时也连发过三个问号。现在他先想一件事，“对方读完，能直接回我哪句话？”'}
 ];
-function yearOf(id,k){
- if(lessons[id].linkId===51)return k===2?'博士生':'硕士生';
- if(lessons[id].part===7&&id!==byPart[7][0])return k===2?'博四':'研二';
- return students[k].grade
-}
 function portrait(key){
  const cap=key==='nan';
  return '<svg class="avatar" viewBox="0 0 64 64" fill="none" stroke="#242121" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+
@@ -75,12 +73,12 @@ function portrait(key){
  '<path d="M19 18Q28 18 34 12" stroke="#716977" stroke-width="2"/><path d="M17 27l9-1m12 0 8 1" stroke-width="1.8"/>'+
  '<rect x="15" y="30" width="15" height="10" rx="4" fill="#f9fbff"/><rect x="34" y="30" width="15" height="10" rx="4" fill="#f9fbff"/><path d="M30 34h4m-12 0v2m20-2v2M28 45q4 3 8-1"/>')+'</svg>';
 }
-function castTabs(id,active){
+function castTabs(active){
  return students.map((s,i)=>'<button data-act="'+modes[i]+'" aria-pressed="'+(i===active)+'">'+
- avatar(s.face)+'<span class="castLabel">'+(i===1?icon('bolt'):'')+labels[i]+'</span><span class="castName">'+s.name+' · '+yearOf(id,i)+'</span></button>').join('')
+ avatar(s.face)+'<span class="castLabel">'+(i===1?icon('bolt'):'')+labels[i]+'</span><span class="castName">'+s.name+'</span></button>').join('')
 }
 function castIntro(){
- return '<div class="castIntro">'+students.map((s,i)=>'<div>'+avatar(s.face)+'<div><b>'+s.name+'（'+s.full+'）</b><span>'+labels[i]+'</span><p>'+s.bio+'</p></div></div>').join('')+'</div>'
+ return '<div class="castIntro">'+students.map(s=>'<div>'+avatar(s.face)+'<div><b>'+s.name+'（'+s.full+'）</b><span>'+s.tagline+'</span><p>'+s.bio+'</p></div></div>').join('')+'</div>'
 }
 
 const avatar=(person)=>{if(person==='nan'||person==='yan')return portrait(person);let hair=['<path d="M9 30Q1 21 10 17Q5 8 19 9Q23 0 34 8Q46 1 49 14Q60 13 55 29L49 35L46 22Q34 27 32 18Q26 27 20 20L12 32Z" fill="#222"/>','<path fill="#222" d="M10 31Q4 9 26 9Q44 1 53 18V34L48 26Q31 25 24 16Q20 24 14 25Z"/><g fill="white"><circle cx="23" cy="33" r="8"/><circle cx="41" cy="33" r="8"/></g><path d="M31 33h2"/>','<path fill="#222" d="M13 42Q2 40 8 20Q10 4 31 7Q55 6 56 31Q61 44 49 47L47 25L35 17L34 26L29 17L15 26Z"/><circle cx="48" cy="10" r="7" fill="#222"/>','<path fill="#222" d="M11 35Q1 23 16 14L15 9L22 10Q47 -4 54 23L50 34L46 22Q34 27 24 20L15 26Z"/>'];return '<svg class="avatar" viewBox="0 0 64 64" fill="none" stroke="#21201f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="'+['#ffdb56','#cbbbfd','#ffc2ae','#b8dafe'][person]+'"/><rect x="11" y="12" rx="21" width="42" height="42" fill="#ffe0c8"/>'+hair[person]+'<path d="M23 32v3m17-3v3" stroke-width="3.6"/><path d="M29 43q4 3 8 -1"/></svg>'};
@@ -89,26 +87,34 @@ function prefs(){root.dataset.theme=state.theme;if(state.size)root.style.setProp
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const allIDs=lessons.map((_,i)=>i);
 function menu(ids=allIDs,full=false){
- return '<div class="menu">'+ids.map(i=>'<button data-act="jump" data-to="'+i+'" '+(current===i?'aria-current="page" class="active"':'')+'><span class="idx">'+n(i)+'</span><span>'+(full?lessons[i].title:lessons[i].short)+'</span>'+(state.read.includes(i)?icon('check'):current===i?icon('next'):'')+'</button>').join('')+'</div>'
+ return '<div class="menu">'+ids.map(i=>{
+  const title=i===FRONT?'写在前面':full?lessons[i].title:lessons[i].short;
+  const action=i===FRONT?'data-act="front"':'data-act="jump" data-to="'+i+'"';
+  return '<button '+action+(current===i?' aria-current="page" class="active"':'')+'><span class="idx">'+n(i)+'</span><span>'+title+'</span>'+(state.read.includes(i)?icon('check'):current===i?icon('next'):'')+'</button>'
+ }).join('')+'</div>'
 }
 function progress(){return '<div class="progress"><div class="row"><span>全书进度</span><span>'+state.read.length+' / '+count+' 章</span></div><div class="bar"><i style="width:'+state.read.length/count*100+'%"></i></div></div>'}
 function contents(){
- const i=lessons[current].part,ids=byPart[i];
- return '<div class="tocHeader"><button data-act="toc" class="ui">'+icon('book')+partName(i)+' ﹀</button><span class="mono">'+n(ids[0])+' — '+n(ids.at(-1))+'</span></div><h3>'+parts[i][0]+'</h3>'+menu(ids)+'<div class="partmove">'+(i?'<button data-act="jump" data-to="'+byPart[i-1][0]+'">← 上一篇</button>':'<button data-act="front">写在前面</button>')+'<button data-act="toc">全书目录</button>'+(i<7?'<button data-act="jump" data-to="'+byPart[i+1][0]+'">下一篇 →</button>':'<button data-act="done">后记 →</button>')+'</div>'+progress()
+ const i=current===FRONT?0:lessons[current].part,ids=byPart[i];
+ const front=i===0?'<div class="frontNav">'+menu([FRONT])+'</div>':'';
+ return front+'<div class="tocHeader"><button data-act="toc" class="ui">'+icon('book')+partName(i)+' ﹀</button><span class="mono">'+n(ids[0])+' — '+n(ids.at(-1))+'</span></div><h3>'+parts[i][0]+'</h3>'+menu(ids)+'<div class="partmove">'+(i?'<button data-act="jump" data-to="'+byPart[i-1][0]+'">← 上一篇</button>':'')+'<button data-act="toc">全书目录</button>'+(i<7?'<button data-act="jump" data-to="'+byPart[i+1][0]+'">下一篇 →</button>':'<button data-act="done">后记 →</button>')+'</div>'+progress()
 }
 function updateNav(){
- $('#aside').innerHTML=contents();$('#start').textContent=current||state.read.length?'继续阅读':'开始阅读';
+ $('#aside').innerHTML=contents();$('#start').textContent=canResume()?'继续阅读':'开始阅读';
+ if(current!==FRONT){
  const saved=state.saved.includes(current);$('#fav').classList.toggle('saved',saved);$('#fav').setAttribute('aria-pressed',saved);$('#fav').title=saved?'取消收藏':'收藏本章';$('#fav').setAttribute('aria-label',$('#fav').title);
+ }
  $('#readcount').textContent=state.read.length+' / '+count+' 章已读';
  const b=$('#aside .active'),el=$('#aside');
- if(b&&b.offsetTop+b.offsetHeight>el.clientHeight-42)el.scrollTop=b.offsetTop-el.clientHeight/2;
+ if(current===FRONT)el.scrollTop=0;
+ else if(b&&b.offsetTop+b.offsetHeight>el.clientHeight-42)el.scrollTop=b.offsetTop-el.clientHeight/2;
 }
-const sideLinks=()=>'<div class="sideLinks"><button data-act="front">写在前面</button><button data-act="tools">话术与邮件</button><button data-act="refs">延伸阅读</button><button data-act="done">后记</button></div>';
+const sideLinks=()=>'<div class="sideLinks"><button data-act="tools">话术与邮件</button><button data-act="refs">延伸阅读</button><button data-act="done">后记</button></div>';
 const plain=v=>v.replace(/<[^>]+>/g,'');
-const catalog=lessons.map((l,i)=>[n(i),l.title,l.short,l.tag,...(l.subjects||[]),...l.altLeads,l.setting,...l.people,...students.flatMap(s=>[s.name,s.full]),l.take,plain(l.body),...l.how.flat(),...l.thoughts.flat(),...l.result.flat(),...['raw','wild','fixed'].flatMap(k=>l[k].map(x=>x[2])),l.quiz,...l.choices.flatMap(x=>x.slice(0,2)),l.tool,...l.fields.flat(),...letters.filter(x=>x.id===i).map(x=>x.kind+' '+x.text)]);
+const catalog=lessons.map((l,i)=>[n(i),l.title,l.short,l.tag,...(l.subjects||[]),...l.altLeads,...(l.context?.items||[]).flatMap(row=>row.slice(1,4).map(s=>s.replace(/\{(?:学生|全名)\}/g,''))),l.setting,...l.people,...students.flatMap(s=>[s.name,s.full]),l.take,plain(l.body),...l.how.flat(),...l.thoughts.flat(),...l.result.flat(),...['raw','wild','fixed'].flatMap(k=>l[k].map(x=>x[2])),l.quiz,...l.choices.flatMap(x=>x.slice(0,2)),l.tool,...l.fields.flat(),...letters.filter(x=>x.id===i).map(x=>x.kind+' '+x.text)]);
 function searchInput(id,placeholder){return '<input type="search" class="findBox" id="'+id+'" autocomplete="off" placeholder="'+placeholder+'" aria-label="'+placeholder+'">'}
 function toc(){
- return sideLinks()+parts.map(([title],i)=>{
+ return sideLinks()+menu([FRONT])+parts.map(([title],i)=>{
   const ids=byPart[i];
   const heading='<button class="partJump" data-act="jump" data-to="'+ids[0]+'">'+partArt(i)+'<span>'+partName(i)+'</span><b>'+title+'</b>'+icon('next')+'</button>';
   return '<section class="tocPart">'+heading+menu(ids,true)+'</section>'
@@ -258,8 +264,8 @@ function mailThread(id,m,p,tabs){
    <span class="ml-account">${names[p]}</span>
    <button class="ui ml-write" data-mail="write" aria-label="以${students[m].name}的身份写邮件" title="以${students[m].name}的身份写邮件">${icon('edit')}<span>写邮件</span></button>
    <button class="ui" data-act="swap">${icon('swap')}看${l.roles[1-p]}视角</button>
-   <button class="ui ml-poster" data-act="poster" aria-label="生成分享图">${icon('share')}<span>分享图</span></button>
   </div>
+  ${sceneContext(l,m,p)}
   <div class="ml-subject"><b>${subject}</b><span>${rows.length} 封</span></div>
   ${rows.map(item).join('')}
  </div>`
@@ -320,41 +326,126 @@ document.addEventListener('click',e=>{
  }
 });
 
+// 阅读页与分享图使用同一个思绪云标记。
+const thoughtCloud='M8 20C.5 19 0 9 7 8Q9 1 15 4Q21 -1 25 6C33 7 33 18 25 19Q21 24 15 20Q12 22 8 20ZM9 24a1.8 1.8 0 1 1-3.6 0a1.8 1.8 0 1 1 3.6 0Z';
+const thoughtDots=[11,16.5,22].map(x=>'M'+x+' 12a1.25 1.25 0 1 0 0 .01Z').join('');
+// 对方先开口时，在前情中引用原对话首句，分隔线下从学生的第一句开始。
+function sceneMessage(l,m,p,[time,who,text],receipt=''){
+ const student=students[m],name=who?l.people[1]:student.name;
+ return `<div class="msg${p===who?' self':''}">${avatar(who?l.face:student.face)}<div>
+  <span class="who">${esc(name)}　${esc(time)}</span><div class="talk">${esc(text)}</div>
+  ${receipt?'<small class="receipt">'+esc(receipt)+'</small>':''}</div></div>`
+}
+function sceneContext(l,m,p){
+ const ctx=l.context;
+ if(!ctx)return '';
+ const student=students[m],mode=modes[m];
+ const personal=s=>s.replaceAll('{学生}',student.name).replaceAll('{全名}',student.full);
+ const rows=ctx.items.filter(row=>!row[4]||row[4]===mode);
+ if(!rows.length)return '';
+ const cards=rows.map(([kind,heading,text,note])=>{
+  if(kind==='opening')return sceneMessage(l,m,p,l[mode][0]);
+  if(kind==='student'||kind==='other')return sceneMessage(l,m,p,[heading,Number(kind==='other'),personal(text)],note);
+  const glyph=kind==='file'?mg('clip'):kind==='mail'?mg('envelope'):kind==='quote'?icon('chat'):
+   kind==='cat'?'<span class="catPic" aria-hidden="true">🐈</span>':
+   kind==='photo'?'<span class="errorPic" aria-hidden="true">×</span>':icon('book');
+  return `<div class="sceneItem" data-kind="${kind}">${glyph}<div>
+    <small>${esc(personal(heading))}</small><div>${esc(personal(text))}</div>
+    ${note?'<small>'+esc(personal(note))+'</small>':''}</div></div>`
+ }).join('');
+ const next=ctx.return||student.name+(l.part===3?'的邮件':l[mode][0][1]?'的回复':'的消息');
+ return `<section class="sceneContext" aria-label="场景前情">${cards}<div class="sceneBoundary">${esc(next)}</div></section>`
+}
 function chat(){
- const l=lessons[current],v=views[current]??={mode:0,pov:0},p=v.pov,m=v.mode,other=l.face;
+ const l=lessons[current],v=views[current]??={mode:0,pov:0},p=v.pov,m=v.mode;
  const student=students[m],people=[student.name,l.people[1]];
  $('.lead').textContent=l.altLeads[m];
  const studio=$('#studio');
  if(studio.dataset.student!==undefined&&studio.dataset.student!==String(m))practice.paint();
- const body=l.part===3?null:l[modes[m]].map(([time,person,line])=>'<div class="msg '+(p===person?'self':'')+'">'+avatar(person?other:student.face)+'<div><span class="who">'+people[person]+'　'+time+'</span><div class="talk">'+line+'</div></div></div>').join('');
- const tabs=castTabs(current,m);
+ const lines=l[modes[m]];
+ const firstStudent=lines[0][1]===1?1:0;
+ const body=l.part===3?null:sceneContext(l,m,p)+lines.slice(firstStudent).map(row=>sceneMessage(l,m,p,row)).join('');
+ const tabs=castTabs(m);
  const [headline,analysis]=l.result[m],next=(m+1)%3;
  $('#scene').dataset.mode=m;
  $('#scene').setAttribute('aria-label',l.part===3?'模拟邮件往来':'模拟对话');
  $('#scene').innerHTML=(l.part===3?mailThread(current,m,p,tabs):'<div class="casebar"><b>'+icon('chat')+([3,27,31,34].includes(l.linkId)?'组会现场':[15,29,32,33,39].includes(l.linkId)?'现场对话':l.part===3?'邮件往来':'聊天现场')+'</b><div class="switch modes" role="group" aria-label="三种应对方式">'+tabs+'</div></div>'+
- '<div class="chat"><div class="chatHead"><span>'+l.setting+'<span class="povText"> · '+l.roles[p]+'视角</span></span><span class="shareEntry"><button class="ui" data-act="swap">'+icon('swap')+'看'+l.roles[1-p]+'视角</button><button class="ui gen" aria-label="生成分享图" data-act="poster">'+icon('share')+'<span><span class="long">生成</span>分享图</span></button></span></div>'+
+ '<div class="chat"><div class="chatHead"><span>'+l.setting+'<span class="povText"> · '+l.roles[p]+'视角</span></span><button class="ui" data-act="swap">'+icon('swap')+'看'+l.roles[1-p]+'视角</button></div>'+
  body+'</div>')+
- '<div class="thought">'+avatar(p?other:student.face)+'<div><b>'+people[p]+'的内心OS</b>'+l.thoughts[m][p]+'</div></div>'+
+ '<div class="thought" role="note"><b><svg viewBox="0 0 32 28" aria-hidden="true"><path d="'+thoughtCloud+'" fill="#ffda43" stroke="currentColor" stroke-width="1.7"/><path d="'+thoughtDots+'" fill="currentColor"/></svg>'+people[p]+'的内心OS</b><p>'+l.thoughts[m][p]+'</p></div>'+
  '<div class="verdict"><b>'+headline+'</b><p>'+analysis+'</p><div class="verdictActions"><button class="ui" data-act="compare">再看'+labels[next]+icon('next')+'</button><button class="ui gen" data-act="poster">'+icon('share')+'生成分享图</button></div></div>';
 }
 const practice=(()=>{
- const sessions=new Map(),active=new Set();
- const html=l=>`<button class="choice customChoice" data-act="custom" aria-pressed="false" aria-controls="studio"><b>D</b><span>我自己回</span><span class="dHint">${l.part===3?mg('envelope')+'练习回信':icon('chat')+'练习对话'} · ${l.practice.name}</span></button>`;
+ const sessions=new Map(),examples=new Set();
+ const local=document.documentElement.dataset.practiceApi==='local';
+ const aiOrigin='http://127.0.0.1:43871';
+ const stamp=()=>new Date().toTimeString().slice(0,5);
+ const headers={'Content-Type':'application/json','X-Guide':'practice'};
  function session(id){
-  const quiz=active.has(id),mode=views[id]?.mode||0,student=students[mode],key=id+':'+quiz+':'+mode;
-  const personal=t=>t.replace(/Xiaoman Xu|Ziyan Gu/g,['Xiaoman Xu','Nan Ye','Ziyan Gu'][mode]).replaceAll('许小满',student.full).replaceAll('小满',student.name).replaceAll('顾子言',student.full).replaceAll('本组博三','本组'+yearOf(id,mode)).replaceAll('学院的博士生','学院的'+(mode===2?'博士生':'硕士生'));
+  const quiz=!examples.has(id),mode=views[id]?.mode||0,student=students[mode],key=id+':'+quiz+':'+mode;
+  const personal=t=>t.replace(/Xiaoman Xu|Ziyan Gu/g,['Xiaoman Xu','Nan Ye','Ziyan Gu'][mode]).replaceAll('许小满',student.full).replaceAll('小满',student.name).replaceAll('顾子言',student.full);
   if(!sessions.has(key)){
    const l=lessons[id],d=l.practice,mail=l.part===3;
    const role=quiz?d.name:l.people[1],face=quiz?d.face:l.face,room=quiz?d.room:'';
    const example=quiz?(d.sample||l.choices.find(c=>c[2]===2)[0]):mail?l.fields[1][1]:l.fields.map(f=>f[1]).join('\n');
    const envelope=mail?{to:role+' <'+(quiz?d.addr:l.address)+'>',cc:'',subject:personal(quiz?d.subject:l.fields[0][1])}:null;
    const opening=quiz?[[d.outgoing?'上封邮件':'刚才',d.outgoing?0:1,personal(d.opening),mail?{...envelope,subject:d.original||envelope.subject.replace(/^Re:\s*/, '')}:null]]:[];
-   sessions.set(key,{key,id,quiz,role,face,room,mode,student,example:personal(example),mail,opening,envelope,meta:{...envelope},draft:quiz?'':personal(example)});
+   sessions.set(key,{key,id,quiz,role,face,room,mode,student,example:personal(example),mail,opening,envelope,meta:{...envelope},lines:[],draft:quiz?'':personal(example)});
   }
   return sessions.get(key)
  }
+ function warm(){
+  if(local)fetch('/api/warm',{method:'POST',headers,body:'{}',redirect:'error'}).catch(()=>{});
+ }
+ // Only pass a draft to the tab the reader just opened. No text in URLs or storage.
+ function openAI(s,notice){
+  const route='#practice-'+lessons[s.id].linkId+'-'+s.mode+'-'+(s.quiz?'quiz':'example');
+  const draft={body:s.draft,...s.meta};
+  const tab=window.open(aiOrigin+'/'+route,'_blank');
+  if(!tab){notice.textContent='浏览器拦截了新窗口。请允许打开本机自习室后重试。';return}
+  const timeout=setTimeout(()=>{
+   window.removeEventListener('message',ready);
+   notice.textContent='未连接到本机 AI 版。草稿已保留，请启动自习室后重试。'
+  },8000);
+  function ready(e){
+   if(e.source!==tab||e.origin!==aiOrigin||e.data!=='guide-ready'+route)return;
+   clearTimeout(timeout);
+   window.removeEventListener('message',ready);
+   tab.postMessage({type:'guide-draft',draft},aiOrigin)
+  }
+  window.addEventListener('message',ready)
+ }
+ function importDraft(s,route){
+  const source=window.opener,input=$('#dInput');
+  if(!local||!source||!input)return;
+  window.opener=null;
+  const stop=()=>window.removeEventListener('message',receive);
+  function receive(e){
+   if(e.source!==source||e.data?.type!=='guide-draft')return;
+   stop();
+   const draft=e.data.draft;
+   if(!input.isConnected||!draft)return;
+   const fields={body:input};
+   if(s.mail)Object.assign(fields,{to:$('#mlRecipient'),cc:$('#mlCopy'),subject:$('#dSubject')});
+   for(const [key,el] of Object.entries(fields)){
+    if(typeof draft[key]!=='string'||draft[key].length>el.maxLength)return
+   }
+   for(const [key,el] of Object.entries(fields))el.value=draft[key];
+   input.dispatchEvent(new Event('input'));
+   input.focus({preventScroll:true})
+  }
+  $('#studio').addEventListener('input',stop,{once:true});
+  window.addEventListener('message',receive);
+  setTimeout(stop,8000);
+  // The readiness signal contains only the public chapter and selected activity.
+  source.postMessage('guide-ready'+route,'*')
+ }
  function drawLog(s){
-  const log=$('.dLog'),rows=s.opening;
+  const log=$('.dLog'),rows=s.opening.concat(s.lines);
+  if(s.busy){
+   rows.push(s.message);
+   if(!s.mail)rows.push([stamp(),1,s.partial||'正在输入…'])
+  }
   log.hidden=!rows.length;
   for(const [time,who,msg,meta] of rows){
    const el=document.createElement('div'),name=who?s.role:s.mail?s.student.full:'我';
@@ -369,68 +460,110 @@ const practice=(()=>{
   }
   log.scrollTop=log.scrollHeight
  }
+ function choose(index){
+  const s=session(current);
+  if(s.busy||s.lines.length||!s.quiz)return;
+  const l=lessons[current],feedback=$('.feedback');
+  s.choice=index;
+  for(const el of document.querySelectorAll('#studio [data-act=answer]')){
+   el.setAttribute('aria-pressed',String(Number(el.dataset.to)===index))
+  }
+  if(index===undefined){feedback.replaceChildren();return}
+  const [text,reason,kind]=l.choices[index];
+  feedback.innerHTML=`<div class="msg self">${avatar(s.student.face)}<div><span class="who">我的选择 · ${'ABC'[index]}</span><div class="talk">${esc(text)}</div></div></div>
+   <div class="dReason"><b>${labels[kind]}</b><span>${esc(reason)}</span></div>`;
+ }
  function paint(){
-  const s=session(current),l=lessons[current],box=$('#studio');
+  const box=$('#studio');
   if(!box)return;
-  const {mail,role,quiz,room}=s;
+  const s=session(current),l=lessons[current];
+  const {mail,role,quiz,room}=s,done=!!s.lines.length,locked=s.busy||done;
   const cap=mail?600:240,maxLines=mail?16:5;
-  $('.customChoice').setAttribute('aria-pressed',quiz);
   box.dataset.student=String(s.mode);
-  box.className='editor'+(mail?' ml-compose':'');
+  box.className='tryout dWindow'+(mail?' ml-compose':'');
   const title=mail?'校园邮箱':room||'私聊';
-  const fields=mail?`<div class="ml-field">发件人<span id="draftSender">${s.student.full} &lt;${s.student.email}&gt;</span></div>
+  const fields=mail?`<div class="mailFields">
+   <div class="ml-field">发件人<span id="draftSender">${s.student.full} &lt;${s.student.email}&gt;</span></div>
    <label class="ml-field">收件人<input id="mlRecipient" autocomplete="off" maxlength="140"></label>
    <label class="ml-field">抄送<input id="mlCopy" autocomplete="off" maxlength="240" placeholder="可选"></label>
-   <label class="ml-field">主题<textarea id="dSubject" rows="1" maxlength="140" aria-label="邮件主题"></textarea></label>`:'';
-  const prompt=mail?'写下你想发给'+role+'的邮件…':'回复'+role+'…';
-  const body=`<textarea id="dInput" class="${mail?'ml-text':''}" aria-label="${mail?'邮件正文':'写下你的回复'}" rows="${mail?(quiz?5:8):3}" maxlength="${cap}" placeholder="${prompt}" spellcheck="false" autocomplete="off"></textarea>`;
-  const draft=`<div class="dWriter">${fields}${body}
-   ${mail&&!quiz&&l.file?'<div class="ml-remind">'+mg('clip')+' 范例附件　'+l.file+'（仅示意）</div>':''}
-   <div class="editTools"><button type="button" id="dSample" class="simple">${quiz?'带入示例':'恢复示例'}</button><span id="dCount"></span>
-   <button id="copy" class="ui" data-act="copy">${icon('copy')}复制${mail?'邮件':'消息'}</button></div>
-   <div id="dNotice" role="status"></div>
-   </div>`;
-  box.innerHTML=`<div class="deskTitle"><h3>${icon('edit')}${quiz?(mail?'写一封回信':'换你回一句')+' · '+l.tag:l.tool}</h3>
-   <div class="deskTabs"><button aria-pressed="${quiz}" id="dQuiz">接着答题</button><button aria-pressed="${!quiz}" id="dExample">改写示例</button></div></div>
-   <div class="dWindow ${mail?'ml-draft':''}"><div class="dTop ${mail?'ml-caption':''}">${mail?mg('envelope'):avatar(s.face)}<div><b>${title} · ${role} <small>草稿练习</small></b></div></div>
-   <div class="dLog" role="log" aria-label="本题往来"></div>
-   ${draft}
+   <label class="ml-field">主题<textarea id="dSubject" rows="1" maxlength="140" aria-label="邮件主题"></textarea></label></div>`:'';
+  const choices=quiz?l.choices.map(([text],i)=>`<button type="button" class="choice" data-act="answer" data-to="${i}" aria-pressed="false"><b>${'ABC'[i]}</b><span>${esc(text)}</span></button>`).join(''):'';
+  const sendLabel=mail?'模拟发送':'发送';
+  const copyButton=`<button type="button" id="copy" data-act="copy" class="ui ${local?'':'primary'}">${icon('copy')}复制</button>`;
+  const draft=`<div class="dWriter" role="group" aria-label="选择回应或自己写">
+   ${choices}${fields}
+   <div class="dEntry">
+    <label for="dInput">${quiz?'D':icon('edit')}</label>
+    <textarea id="dInput" aria-label="${mail?'邮件正文':'写下你的回复'}" rows="${mail?3:1}" maxlength="${cap}" placeholder="${mail?'我自己写回信…':'我自己回…'}" spellcheck="false" autocomplete="off"></textarea>
+    ${local?`<button type="button" class="primary ui" id="dSend">${s.error?'重试':sendLabel}${icon('next')}</button>`:copyButton}
    </div>
-   <details class="ml-preview"><summary>查看${mail?'邮件':'消息'}预览</summary><p id="preview"></p></details>
-   <div class="dBar"><button id="dReset" class="simple">重新练习</button></div>
-   <p class="hint dPrivacy">在这里练习写回复。内容只留在当前页面，刷新后清空。需要保留时请先复制。</p>`;
+   ${mail&&!quiz&&l.file?'<div class="ml-remind">'+mg('clip')+' 范例附件　'+l.file+'（仅示意）</div>':''}
+   <div id="dNotice" role="status"></div>
+   <div class="editTools">
+    <span id="dCount"></span>
+    <button type="button" id="dSample">${quiz?'带入示例':'恢复示例'}</button>
+    ${local?copyButton:''}
+    <button type="button" id="dPreview" aria-controls="preview" aria-expanded="false">预览</button>
+    <button type="button" id="${quiz?'dExample':'dQuiz'}">${quiz?'改写本章示例':'返回接招'}</button>
+   </div>
+   <p id="preview" hidden></p>
+   </div>`;
+  const status=mail&&locked?`<span class="dStatus" role="status">${s.sent?icon('check')+'已发送':'发送中…'}</span>`:'';
+  box.innerHTML=`<div class="dTop"><h3 id="practiceTitle">${icon('quiz')}${quiz?'换你接招':'改写示例'}</h3>
+    <span>${title} · ${esc(role)}</span>${status}</div>
+   <div class="dHistory">
+    <p class="dSetup">${esc(quiz?l.practice.setup:l.altLeads[s.mode])}</p>
+    <div class="dLog" role="log" aria-label="本题往来"></div>
+    ${locked?'':'<div class="feedback" role="status"></div>'}
+   </div>
+   ${locked?'':draft}
+   ${done?`<div class="dBar"><button id="dReset" class="simple">重新练习</button>${quiz?'':'<button id="dQuiz" class="simple">返回接招</button>'}<button id="dShare" data-act="dialogPoster" class="ui outline">${icon('share')}${mail?'分享邮件往来':'分享整段对话'}</button></div>`:''}
+   <div class="dPrivacy">${local?'本机 AI 模拟 · 单轮练习，请勿输入隐私信息。':'离线练习可复制草稿。<button type="button" id="dLocal">打开本机自习室</button> 可使用 AI 回复。'}</div>`;
   drawLog(s);
-  $('#dQuiz').onclick=()=>show(true);
-  $('#dExample').onclick=()=>show(false);
-  const reset=$('#dReset');
-  reset.onclick=()=>{
-   if(reset.textContent==='重新练习'){
-    reset.textContent='确认清空';setTimeout(()=>reset.textContent='重新练习',3500);return
-   }
-   sessions.delete(s.key);paint()
-  };
-
-  const input=$('#dInput'),sample=$('#dSample'),notice=$('#dNotice');
+  if(done){
+   if(!quiz)$('#dQuiz').onclick=()=>show(true);
+   $('#dReset').onclick=()=>{sessions.delete(s.key);paint();$('#dInput').focus({preventScroll:true})};
+  }
+  if(locked)return;
+  if(quiz)choose(s.choice);
+  $('#'+(quiz?'dExample':'dQuiz')).onclick=()=>show(!quiz);
+  const input=$('#dInput'),send=$('#dSend'),sample=$('#dSample'),notice=$('#dNotice');
+  if(!local)$('#dLocal').onclick=()=>openAI(s,notice);
   const metaFields=mail?{to:$('#mlRecipient'),cc:$('#mlCopy'),subject:$('#dSubject')}:{};
+  function resize(el){
+   el.style.height='auto';el.style.height=(el.scrollHeight+2)+'px'
+  }
   function update(){
    s.draft=input.value;
+   resize(input);
    let text=s.draft.trim(),err='';
    if(mail){
     for(const [k,el] of Object.entries(metaFields))s.meta[k]=el.value.trim();
     const {to,cc,subject}=s.meta;
-    const el=metaFields.subject;el.style.height='auto';el.style.height=Math.max(45,el.scrollHeight)+'px';
-    if(!to||!subject||subject.includes('\n'))err='请填写收件人和单行主题。';
+    resize(metaFields.subject);
+    if(!to||!subject||subject.length>140||subject.includes('\n'))err='请填写收件人和单行主题。';
     text=text&&'收件人：'+to+'\n'+(cc?'抄送：'+cc+'\n':'')+'主题：'+subject+'\n\n'+text
    }
    if(s.draft.split('\n').length>maxLines||s.draft.length>cap)err='每次最多写 '+cap+' 个字符、'+maxLines+' 行。';
+   if(/<\||\|>/.test(text))err='请去掉模型控制标记。';
    $('#preview').textContent=text||'写好后，在这里预览。';
    $('#copy').disabled=!text||!!err;
    $('#dCount').textContent=s.draft.length+' / '+cap;
-   notice.textContent=err||'';
+   notice.textContent=err||s.error||'';
+   if(send)send.disabled=!text||!!err
   }
-  function edit(){reset.textContent='重新练习';update()}
-  for(const [k,el] of Object.entries(metaFields)){el.value=s.meta[k];el.oninput=edit}
-  input.value=s.draft;input.oninput=edit;
+  function edit(){
+   if(s.choice!==undefined)choose(undefined);
+   s.error='';if(send)send.firstChild.textContent=sendLabel;update()
+  }
+  $('#dPreview').onclick=()=>{
+   const preview=$('#preview');
+   preview.hidden=!preview.hidden;
+   $('#dPreview').setAttribute('aria-expanded',String(!preview.hidden));
+  };
+  input.addEventListener('focus',warm,{once:true});
+  for(const [k,el] of Object.entries(metaFields)){el.value=s.meta[k];el.disabled=!!s.busy;el.oninput=edit}
+  input.value=s.draft;input.disabled=sample.disabled=!!s.busy;input.oninput=edit;
 
   sample.onclick=()=>{
    if(input.value.trim()&&input.value!==s.example&&sample.textContent!=='确认替换'){
@@ -441,47 +574,116 @@ const practice=(()=>{
    edit();input.focus({preventScroll:true})
   };
   update();
+  if(send){
+   send.onclick=()=>{if(!send.disabled)request(s)};
+   input.onkeydown=e=>{if(!e.isComposing&&e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();send.click()}}
+  }
+ }
+ async function request(s){
+  if(s.busy||!s.draft.trim()||s.lines.length)return;
+  const visible=()=>current===s.id&&session(current)===s;
+  const message=[stamp(),0,s.draft.trim(),{...s.meta}];
+  const turns=[s.mail?{...s.meta,body:message[2]}:message[2]];
+  s.choice=undefined;s.busy=true;s.error='';s.message=message;s.partial='';s.sent=false;paint();
+  $('.dLog').lastElementChild.scrollIntoView({block:'nearest'});
+  const started=performance.now();
+  const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),155000);
+  try{
+   const res=await fetch('/api/teacher',{method:'POST',redirect:'error',signal:ac.signal,headers,body:JSON.stringify({id:lessons[s.id].linkId-1,student:s.mode,mode:s.quiz?'quiz':'example',turns,stream:true})});
+   let value;
+   if(res.headers.get('Content-Type')?.includes('ndjson')){
+    const reader=res.body.getReader(),decoder=new TextDecoder();
+    let buf='';
+    for(;;){
+     const {done,value:chunk}=await reader.read();if(done)break;
+     buf+=decoder.decode(chunk,{stream:true});
+     const parts=buf.split('\n');buf=parts.pop();
+     for(const line of parts){
+      value=JSON.parse(line);
+      if(value.sent&&s.mail){
+       // Allow a quick local acknowledgement to remain legible before switching states.
+       const delay=450-(performance.now()-started);
+       if(delay>0)await new Promise(resolve=>setTimeout(resolve,delay));
+       s.sent=true;
+       if(visible())paint()
+      }
+      if(value.partial&&!s.mail){
+       s.partial=value.partial;
+       if(visible()){
+        const log=$('.dLog');log.lastElementChild.querySelector('.talk').textContent=s.partial;log.scrollTop=log.scrollHeight
+       }
+      }
+     }
+    }
+   }else value=await res.json();
+   if(res.ok&&typeof value?.reply==='string'&&value.reply.trim()){
+    s.lines.push(message,[stamp(),1,value.reply.trim(),message[3]]);s.draft='';
+    s.sent=true;
+   }else s.error=value?.error||'回复中断，草稿已保留，请重试。'
+  }catch(e){s.error=ac.signal.aborted?'等待超时，草稿已保留，请重试。':'无法连接本机自习室，请检查服务后重试。'}
+  finally{
+   clearTimeout(timer);s.busy=false;
+   if(visible()){
+    const rect=$('.dWindow').getBoundingClientRect();
+    paint();
+    if(rect.top<innerHeight&&rect.bottom>90){
+     const target=s.error?$('#dNotice'):$('.dLog').lastElementChild;
+     target.scrollIntoView({block:'nearest'})
+    }
+   }
+  }
  }
  function show(quiz=true){
-  if(quiz){delete answers[current];active.add(current)}else active.delete(current);
-  paintQuiz();
+  if(quiz)examples.delete(current);else examples.add(current);
+  paint();
   $('#studio').scrollIntoView({block:'start'});$('#dInput')?.focus({preventScroll:true})
  }
  function anchor(){
-  const m=location.hash.match(/^#practice-(\d+)$/);if(!m)return;
-  const id=byLink.get(Number(m[1]));if(!lessons[id])return;
+  const route=location.hash;
+  const m=route.match(/^#(practice|quiz)-(\d+)(?:-([012])-(quiz|example))?$/);if(!m)return;
+  const id=byLink.get(Number(m[2]));if(!lessons[id])return;
   if($('#sharePanel')?.open)$('#sharePanel').close();
-  active.add(id);delete answers[id];go(id);
-  history.replaceState(null,'','#practice-'+lessons[id].linkId);
-  $('.tryout').scrollIntoView({behavior:'instant',block:'start'})
+  const open=m[1]==='practice';
+  if(m[3])views[id]={mode:Number(m[3]),pov:0};
+  if(open&&m[4]==='example')examples.add(id);else examples.delete(id);
+  go(id);
+  history.replaceState(null,'','#'+m[1]+'-'+lessons[id].linkId);
+  if(open&&m[3])importDraft(session(id),route);
+  $('#studio').scrollIntoView({behavior:'instant',block:'start'})
  }
- return {html,paint,open:show,close(){active.delete(current)},anchor};
+ function snapshot(){
+  const s=session(current);
+  return Object.assign(s.opening.concat(s.lines),{activity:s.quiz?'quiz':'example',role:s.role,face:s.face,student:s.student,question:s.quiz?lessons[current].practice.setup:lessons[current].altLeads[s.mode]})
+ }
+ return {paint,open:show,choose,snapshot,anchor};
 })();
 
-function paintQuiz(){
- let l=lessons[current],v=answers[current];
- practice.paint();document.querySelectorAll('.choice[data-act=answer]').forEach((b,i)=>{b.setAttribute('aria-pressed',i===v);b.classList.toggle('good',l.choices[i][2]===2);b.classList.toggle('joke',l.choices[i][2]===1)});
- $('.feedback').innerHTML=v===undefined?'':'<b>'+labels[l.choices[v][2]]+'</b><p>'+l.choices[v][1]+'</p>'
-}
 function render(){
+ if(current===FRONT){
+  $('#chapter').style.setProperty('--accent','var(--yellow)');
+  $('#chapter').innerHTML='<div class="mobile"><button class="ui" data-act="toc">'+icon('book')+'全书目录 ﹀</button><span id="readcount"></span></div>'+
+   '<div class="sectionTitle"><span class="bigNumber">'+n(FRONT)+'</span><h2>写在前面</h2></div>'+
+   foreword.replace('{{CAST}}',castIntro())+
+   '<div class="row end"><button class="ui simple" data-act="home">'+icon('prev')+'封面</button><button class="primary ui" data-act="jump" data-to="0">从第一章开始'+icon('next')+'</button></div>';
+  return updateNav()
+ }
  const l=lessons[current],last=current===count-1,part=l.part;
  $('#chapter').style.setProperty('--accent',l.color);
  $('#chapter').innerHTML='<div class="mobile"><button class="ui" data-act="toc">'+icon('book')+'' +partName(part)+' · '+l.tag+' ﹀</button><span id="readcount"></span></div>'+
  '<div class="sectionTitle"><span class="bigNumber">'+n(current)+'</span><h2>'+l.title+'</h2><button class="iconbtn" id="fav" data-act="save">'+icon('bookmark')+'</button></div><p class="lead">'+l.lead+'</p><section class="scene" id="scene" aria-label="模拟对话" aria-live="polite"></section>'+
  '<h3>'+l.take+'</h3><p>'+l.body+'</p><ul class="tips">'+l.how.map(([a,b],i)=>'<li><span class="tipNo">'+(i+1)+'</span><div><b>'+a+'</b><p>'+b+'</p></div></li>').join('')+'</ul>'+
  (part===3?mailRows(current):'')+
- '<section class="tryout"><h3>'+icon('quiz')+'换你接招</h3><p>'+l.quiz+'</p><div class="choices">'+l.choices.map(([c],i)=>'<button class="choice" data-act="answer" data-to="'+i+'"><b>'+'ABC'[i]+'</b><span>'+c+'</span></button>').join('')+practice.html(l)+'</div><div class="feedback" role="status"></div><section id="studio" class="editor"></section></section>'+
+ '<section id="studio" class="tryout" aria-labelledby="practiceTitle"></section>'+
  '<details><summary>本章取材与说明</summary><p>人物、对话与内心独白均为原创模拟，方便从两边理解同一件事。'+(l.source?'延伸阅读　<a href="'+l.source[1]+'" target="_blank" rel="noopener noreferrer">'+l.source[0]+' ↗</a>。'+l.source[2]:'研究项目及数据均为虚构。</p>'+reference(part)+'<p>')+'</p></details>'+
  (byPart[part].at(-1)===current?'<div class="bookend">'+partArt(part)+'<div><p class="fine">'+partName(part)+' · 留一句给自己</p><b>'+notes[part]+'</b></div></div>':'')+
- '<div class="row end"><button class="ui simple" data-act="'+(current?'prev':'home')+'">'+icon('prev')+(current?'上一章':'封面')+'</button><button data-act="next" class="ui primary">'+(last?'读完本章 · 后记':'读完本章 · 下一章')+icon(last?'check':'next')+'</button></div>';
- updateNav();chat();paintQuiz()
+ '<div class="row end"><button class="ui simple" data-act="prev">'+icon('prev')+(current?'上一章':'写在前面')+'</button><button data-act="next" class="ui primary">'+(last?'读完本章 · 后记':'读完本章 · 下一章')+icon(last?'check':'next')+'</button></div>';
+ updateNav();chat();practice.paint()
 }
 function switcher(label,key,values){return '<div class="row setting"><b>'+label+'</b><div class="switch">'+values.map(([value,title])=>'<button data-act="pref" data-key="'+key+'" data-value="'+value+'" aria-pressed="'+(state[key]===value)+'">'+title+'</button>').join('')+'</div></div>'}
 function popup(name){
  let title='',content='';
  if(name==='toc'||name==='search')return showIndex(name);
  if(name==='tools'){title='实用工具箱';content=toolsView()}
- if(name==='front'){title='写在前面';content=foreword.replace('{{CAST}}',castIntro())+'<button class="primary ui" data-act="jump" data-to="0">从第一章开始 →</button>'}
  if(name==='refs'){title='延伸阅读';content=refs()}
  if(name==='favorites'){title='我的收藏';content=state.saved.length?menu(state.saved):'<div class="empty">'+icon('bookmark')+'点章节标题旁的书签，把想再读的章节留在这里。</div>'}
  if(name==='settings'){title='阅读设置';content=switcher('正文字号','size',[[16,'小'],[0,'默认'],[20,'大'],[22,'特大']])+switcher('页面底色','theme',[['paper','暖纸'],['white','纯白']])+'<p class="fine">'+(disk?'阅读进度、收藏和偏好保存在当前浏览器中。':'当前浏览器限制本地存储，进度仅在本次阅读期间有效。')+'改写的消息不会存入浏览器。<br>可用 ← 和 → 键切换章节。</p>'}
@@ -493,15 +695,23 @@ function popup(name){
  openPanel(title,content,name);if(name==='tools')toolItems()
 }
 function syncAddress(){
+ if(current===FRONT){try{history.replaceState(null,'','#front')}catch{}return}
  const v=views[current];if(!v)return;
  try{history.replaceState(null,'',sceneHash(current,v.mode,v.pov))}catch{}
 }
-function go(i){if(i<0||i>=count)return;if(panel.open)panel.close();current=state.last=i;remember();render();$('#chapter').focus({preventScroll:true});$('#book').scrollIntoView({behavior:'instant',block:'start'});syncAddress()}
+function go(i){
+ if(i<FRONT||i>=count)return;
+ if(panel.open)panel.close();
+ current=i;
+ if(i!==FRONT){state.last=i;state.started=true;remember()}
+ render();$('#chapter').focus({preventScroll:true});
+ $('#book').scrollIntoView({behavior:'instant',block:'start'});syncAddress()
+}
 async function copy(){
  const text=$('#preview').textContent;
- const folded=$('.ml-preview');
+ const preview=$('#preview');
  try{await navigator.clipboard.writeText(text);notify('已复制，请核对后再发送')}catch{
- if(folded)folded.open=true;const s=getSelection(),r=document.createRange();r.selectNodeContents($('#preview'));s.removeAllRanges();s.addRange(r);let ok=false;try{ok=document.execCommand('copy')}catch{}
+ preview.hidden=false;$('#dPreview').setAttribute('aria-expanded','true');const s=getSelection(),r=document.createRange();r.selectNodeContents($('#preview'));s.removeAllRanges();s.addRange(r);let ok=false;try{ok=document.execCommand('copy')}catch{}
  if(ok)s.removeAllRanges();notify(ok?'已复制，请核对后再发送':'已选中消息，请手动复制')
  }}
 document.addEventListener('click',e=>{
@@ -514,12 +724,13 @@ document.addEventListener('click',e=>{
  if(act==='copyExample')return copyExample();
  if(act==='clearList')return toolItems();
  if(act==='backTools')return popup('tools');
- if(['toc','search','settings','favorites','front','refs','done','tools'].includes(act))return popup(act);
+ if(['toc','search','settings','favorites','refs','done','tools'].includes(act))return popup(act);
  if(act==='close')return panel.close();
- if(act==='home'){panel.close();return window.scrollTo({top:0})}
+ if(act==='front')return go(FRONT);
+ if(act==='home'){panel.close();location.hash='top';return window.scrollTo({top:0})}
  if(act==='pref'){state[key]=key==='size'?Number(value):value;remember();prefs();b.parentElement.querySelectorAll('button').forEach(btn=>btn.setAttribute('aria-pressed',btn===b));return}
- if(act==='start'){views[current]={mode:0,pov:0};return go(current)}
- if(act==='chaos'){views[current]={mode:1,pov:0};return go(current)}
+ if(act==='start'&&!canResume())return go(FRONT);
+ if(act==='start'||act==='chaos'){views[state.last]={mode:act==='chaos'?1:0,pov:0};return go(state.last)}
  if(act==='jump')return go(Number(to));
  if(act==='prev')return go(current-1);
  if(act==='next'){if(!state.read.includes(current))state.read.push(current);remember();updateNav();return current===count-1?popup('done'):go(current+1)}
@@ -534,8 +745,7 @@ document.addEventListener('click',e=>{
    if(act==='compare')$('#scene').scrollIntoView({block:'start'});
    return
  }
- if(act==='custom')return practice.open();
- if(act==='answer'){practice.close();answers[current]=Number(to);return paintQuiz()}
+ if(act==='answer')return practice.choose(Number(to));
  if(act==='copy')return copy();
 
 });

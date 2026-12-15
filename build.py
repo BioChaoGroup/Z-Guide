@@ -20,15 +20,35 @@ def inline_json(items):
 def build():
     lessons = json.loads(load('lessons.json'))
     letters = json.loads(load('letters.json'))
+    scenes = json.loads(load('scenes.json'))
     parts = [x['part'] for x in lessons]
     if len(lessons) != 58 or parts != sorted(parts) or set(parts) != set(range(8)):
         raise ValueError('请核对全书篇章数量和顺序')
     links = [lesson['linkId'] for lesson in lessons]
     if sorted(links) != list(range(1, len(lessons) + 1)):
         raise ValueError('章节永久编号缺失或重复')
+    if set(scenes) != set(map(str, links)):
+        raise ValueError('请逐章核对场景前情和永久编号')
     for number, lesson in enumerate(lessons, 1):
         if not all(lesson[k] for k in ('title', 'raw', 'wild', 'fixed', 'quiz', 'practice')) or len(lesson['choices']) != 3:
             raise ValueError(f'第 {number} 章缺少内容')
+        context = scenes[str(lesson['linkId'])]
+        items = context['items'] if context else []
+        modes = ('raw', 'wild', 'fixed')
+        for row in items:
+            if row == ['opening']:
+                continue
+            if not (3 <= len(row) <= 5 and row[0] in ('file', 'mail', 'event', 'quote', 'student', 'other', 'cat', 'photo')
+                    and (len(row) < 5 or row[4] in modes)):
+                raise ValueError(f'第 {number} 章场景条目有误 {row}')
+        for mode in modes:
+            first = lesson[mode][0][1]
+            if (first not in (0, 1) or items.count(['opening']) != first
+                    or len(lesson[mode]) <= first or lesson[mode][first][1] != 0):
+                raise ValueError(f'第 {number} 章 {mode} 开场与首条消息不一致')
+        lesson['context'] = context
+        if not all(lesson['practice'].get(k) for k in ('setup', 'opening', 'name')):
+            raise ValueError(f'第 {number} 章缺少练习背景、消息或对方姓名')
         if lesson['part'] == 3:
             if len(lesson['subjects']) != 3 or not lesson['practice']['sample']:
                 raise ValueError(f'第 {number} 章缺少邮件主题或练习')

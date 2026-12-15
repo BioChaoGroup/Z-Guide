@@ -1501,9 +1501,9 @@ module.exports = QRCode;
 const cache={};function load(k){if(!cache[k]){const m={};providers[k](load,m);cache[k]=m.exports}return cache[k]}return load('./index')})();
 
 // Draw the active conversation directly at export resolution. No third-party image service.
-function sharePicture(id,m,p,thought,href){
+function sharePicture(id,m,p,thought,href,log=null){
  const l=lessons[id], W=1080,H=1440,ink='#201e1d',purple='#cbb9ff',gold='#ffde5b',paper='#fbf8ef';
- const accent=[l.color,'#ff9e81','#b4dfcc'][m],wash=['#f3edff','#fff0e9','#e8f6ee'][m];
+ const accent=[l.color,'#ff9e81','#b4dfcc'][m];
  const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
  const c=canvas.getContext('2d',{alpha:false});c.lineJoin='round';c.lineCap='round';
  const font=(s,b=500)=>{c.font=b+' '+s+'px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Source Han Sans SC",sans-serif'};
@@ -1555,6 +1555,55 @@ function sharePicture(id,m,p,thought,href){
   }
   return out
  }
+ let customLayout;
+ if(log){
+  const segment=typeof Intl.Segmenter==='function'?new Intl.Segmenter('zh',{granularity:'grapheme'}):null;
+  function fitLines(t,max){
+   const balanced=wrap(t,max);
+   if(!t.includes('\n\n')&&!/[\uD800-\uDBFF]/.test(t)&&balanced.every(x=>measure(x)<=max))return balanced;
+   const all=[];
+   for(const part of t.split('\n')){
+    let line='';
+    for(const g of segment?Array.from(segment.segment(part),s=>s.segment):Array.from(part)){
+     if(line&&measure(line+g)>max){all.push(line);line=''}
+     line+=g
+    }
+    all.push(line)
+   }
+   return all
+  }
+  font(32,600);const question=fitLines(log.question,895),start=308+question.length*45+30;
+  if(l.part===3){
+   for(let sz=34;sz>=16;sz-=2){
+    const lead=Math.ceil(sz*1.43);
+    const rows=log.map(([time,person,msg,meta])=>{
+     const title=person&&time!=='刚才'?'Re: '+meta.subject.replace(/^Re:\s*/i,''):meta.subject;
+     const addr=person?'收件人　'+(log.student||students[0]).full:'收件人　'+meta.to+(meta.cc?'　抄送　'+meta.cc:'');
+     font(sz,400);const words=fitLines(msg,811);
+     font(sz,700);const titles=fitLines(title,811);
+     font(Math.min(sz,24),500);const addresses=fitLines(addr,811);
+     return {time,person,words,titles,addresses,height:105+(titles.length+words.length)*lead+addresses.length*32}
+    });
+    const bottom=Math.max(1180,start+rows.reduce((sum,r)=>sum+r.height,0)+22);
+    if(bottom<=14450){customLayout={question,start,base:bottom,rows,s:sz,lead};break}
+   }
+  }else for(let sz=39;sz>=21;sz-=2){
+   font(sz,400);const lead=Math.ceil(sz*1.37),pad=14,tag=35;
+   const rows=log.map(([time,person,msg])=>{
+    const words=fitLines(msg,680),w=Math.max(94,Math.ceil(Math.max(...words.map(measure)))+48),h=lead*words.length+2*pad;
+    return {time,person,words,w,h,height:h+tag}
+   });
+   const used=rows.reduce((t,r)=>t+r.height,0);
+   const bottom=Math.max(1180,start+used+24*(rows.length-1)+52);
+   if(bottom>14450)continue;
+   const free=bottom-start-used;
+   customLayout={question,start,base:bottom,s:sz,rows,lead,pad,tag,space:Math.min(40,(free-52)/Math.max(1,rows.length-1)),free};
+   break
+  }
+  if(!customLayout)throw Error('当前设备无法导出这么长的图片。');
+  canvas.height=customLayout.base+260;c.lineJoin='round';c.lineCap='round';
+ }
+
  rect(0,0,W,canvas.height,0,paper);
  const logo=document.querySelector('header .wordmark');
  c.save();c.translate(49,31);c.scale(1.42,1.42);
@@ -1576,38 +1625,70 @@ function sharePicture(id,m,p,thought,href){
  font(64,850);const tw=Math.min(measure(l.title),964);
  path('M52 177L'+(53+tw)+' 169l-8 13 7 8L51 202l7-12Z',gold);
  label(l.title,54,160,64,850,ink,'left',964);
- const top=224,base=1180;
+ const top=224,base=customLayout?.base||1180;
  rect(54,top+8,982,base-top,32,ink);
  rect(48,top,982,base-top,32,'#f3f2ed',ink,4);
  c.save();rect(48,top,982,base-top,32,null);c.clip();
  rect(48,top,982,84,0,accent);line(48,308,1030,308,ink,3);
  let mx=80;
  if(m===1){path('M99 242 78 271h17l-4 20 26-31h-18l4-18Z','#ffe054',ink,3);mx=132}
- label(labels[m],mx,268,37,800);
- label(students[m].name+' · '+yearOf(id,m)+'   /   '+l.setting+'   /   '+l.roles[p]+'视角',995,268,28,650,ink,'right',610);
+ label(log?'换你接招   /   D':labels[m],mx,268,37,800);
+ label(log?log.role+(l.part===3?'  ·  AI 模拟邮件':'  ·  AI 模拟对话'):students[m].name+'   /   '+l.setting+'   /   '+l.roles[p]+'视角',995,268,28,650,ink,'right',610);
+ if(log){
+   rect(48,308,982,customLayout.start-308,0,'#fff9e2');
+   customLayout.question.forEach((t,j)=>label(t,88,343+j*45,32,600,ink,'left',895));
+   line(48,customLayout.start,1030,customLayout.start,'#d6d0bd',2)
+ }
  const text=l.thoughts[m][p];font(33,400);
- const lines=wrap(text,797),th=thought?88+lines.length*46:0,limit=base-th;
- const area=limit-308;
- const isLetter=l.part===3;
- if(isLetter){
+ const lines=wrap(text,912),th=thought?88+lines.length*46:0,limit=base-th;
+ const summary=l.context?.summary;
+ const context=log?'':Array.isArray(summary)?summary[m]:summary;
+ const offset=context?58:0,startY=308+offset;
+ const area=limit-startY;
+ if(context){
+  rect(48,308,982,offset,0,'#fff9e2');
+  label(context,82,337,26,550,'#4c453d','left',914);
+  line(48,startY,1030,startY,'#d6d0bd',2)
+ }
+ const isLetter=l.part===3&&!log;
+ if(log&&l.part===3){
+  const {rows,s,lead,start}=customLayout;
+  rect(48,start,982,base-start,0,'#fff');
+  let y=start;
+  for(const r of rows){
+   const top=y;
+   line(82,y,997,y,'#dde2ec',2);
+   face(r.person?log.face:(log.student||students[0]).face,83,y+22,71);
+   label(r.person?log.role:(log.student||students[0]).full+'（我）',177,y+43,30,750);
+   label(r.time,987,y+43,25,500,'#5d6681','right');
+   y+=68;
+   for(const t of r.titles){label(t,177,y+lead/2,s,700,'#354787','left',811);y+=lead}
+   for(const t of r.addresses){label(t,177,y+16,Math.min(s,24),500,'#5d6681','left',811);y+=32}
+   y+=13;
+   for(const t of r.words){label(t,177,y+lead/2,s,400,ink,'left',811);y+=lead}
+   y=top+r.height
+  }
+ }else if(isLetter){
   const {subject,folder,rows}=mailInfo(id,m,p),slate='#636a7a',blue='#425297';
-  rect(48,308,982,area,0,'#fff');
+  rect(48,startY,982,area,0,'#fff');
+  c.save();c.translate(0,offset);
   rect(48,308,982,70,0,'#eef1fa');
   rect(86,330,38,27,4,null,blue,3);path('M87 332l18 14 18-14',null,blue,3);
   label('校园邮箱   /   '+folder,144,344,27,650,blue);
   label(rows.length+' 封邮件',985,344,25,550,slate,'right');
   label(subject,84,429,42,800,ink,'left',905);
+  c.restore();
   let fit;
   for(let s=39;s>=22;s--){
    font(s,400);
    const lead=Math.ceil(s*1.39),data=rows.map(r=>({...r,lines:wrap(r.body,805)}));
    const needed=data.reduce((n,r)=>n+76+lead*r.lines.length+(r.file?54:0),0);
-   const free=limit-465-needed;
+   const free=limit-465-offset-needed;
    if(free>=rows.length*19){fit={data,lead,s,pad:Math.min(100,free/rows.length)};break}
   }
   if(!fit)throw Error('邮件过长，请关闭内心OS后重试。');
   const {data,lead,s,pad}=fit;
-  let y=465;
+  let y=465+offset;
   data.forEach((r,i)=>{
    if(i)line(85,y,993,y,'#dfe2ea',2);
    y+=pad*.4;
@@ -1630,7 +1711,7 @@ function sharePicture(id,m,p,thought,href){
   if(y>limit+1)throw Error('邮件超出了画布。');
  }else{
 
- let layout;
+ let layout=customLayout;
  for(let s=43;!layout&&s>=24;s--){
   font(s,400);const lead=Math.round(s*1.36),pad=Math.round(s*.38),tag=Math.round(s*.85);
   const rows=l[modes[m]].map(([time,person,msg],ri,all)=>{
@@ -1645,28 +1726,30 @@ function sharePicture(id,m,p,thought,href){
  }
  if(!layout)throw Error('聊天内容太长，请关闭内心OS再试。');
  const {s,rows,lead,pad,tag,space,free}=layout;
- let y=308+(free-(rows.length-1)*space)/2;
+ let y=(customLayout?.start||startY)+(free-(rows.length-1)*space)/2;
  for(const {person,time,group,words,h,w} of rows){
   const right=person===p,ax=right?923:79,tx=right?900:178,x=right?tx-w:tx;
   if(!group){
-   face(person?l.face:students[m].face,ax,y+1,78);
-   label(((person?l.people[1]:students[m].name))+'  '+time,tx,y+tag*.38,Math.min(26,s*.73),580,'#5d5952',right?'right':'left');y+=tag
+   face(person?(log?log.face:l.face):(log?(log.student||students[0]).face:students[m].face),ax,y+1,78);
+   label((log?(person?log.role+' · AI':'我'):(person?l.people[1]:students[m].name))+'  '+time,tx,y+tag*.38,Math.min(26,s*.73),580,'#5d5952',right?'right':'left');y+=tag
   }
   rect(x,y,w,h,right?[24,5,24,24]:[5,24,24,24],right?'#ffe277':'#ffffff',right?'#edcb51':'#dedbd4',2);
   words.forEach((t,r)=>label(t,x+24,y+pad+lead*(r+.5)+1,s,400));y+=h+space
  }
  }
  if(thought){
-  rect(48,limit,982,th,0,wash);c.setLineDash([9,10]);line(50,limit,1030,limit,'#908c83');c.setLineDash([]);
-  face(p?l.face:students[m].face,79,limit+(th-92)/2,92);
-  label((p?l.people[1]:students[m].name)+'的内心OS',196,limit+43,30,780);
-  lines.forEach((t,j)=>label(t,196,limit+91+46*j,33,400));
+  rect(48,limit,982,th,0,'#fff5ce');
+  c.setLineDash([10,8]);line(50,limit,1030,limit,'#867449',3);c.setLineDash([]);
+  c.save();c.translate(80,limit+19);c.scale(1.7,1.7);
+  path(thoughtCloud,'#ffda43',ink,1.7);path(thoughtDots,ink);c.restore();
+  label((p?l.people[1]:students[m].name)+'的内心OS',148,limit+43,30,780);
+  lines.forEach((t,j)=>label(t,82,limit+91+46*j,33,400,'#51432c'));
  }
  c.restore();rect(48,top,982,base-top,32,null,ink,4);
  // Keep code modules and quiet zone aligned to the pixel grid.
  c.translate(0,base-1180);const pending=!href;
  label('Z时代整顿职场指南',53,1260,47,850);
- label((isLetter?'原创模拟邮件   ·   ':'原创模拟对话   ·   ')+(pending?'科研课题组篇':'扫码看同一幕的三种回应'),54,1328,31,530,'#504c46');
+ label(log?(l.part===3?'AI 模拟邮件   ·   ':'AI 模拟对话   ·   ')+(pending?'科研课题组篇':'扫码练习同一道题'):(isLetter?'原创模拟邮件   ·   ':'原创模拟对话   ·   ')+(pending?'科研课题组篇':'扫码看同一幕的三种回应'),54,1328,31,530,'#504c46');
  path('M55 1375Q310 1363 476 1369',null,accent,13);
  if(!pending){
   const code=new ShareQR(0,0);code.addData(href);code.make();
@@ -1679,14 +1762,16 @@ function sharePicture(id,m,p,thought,href){
  }else{
   c.setLineDash([10,9]);rect(837,1220,184,178,23,'#fffef9','#aaa59a',3);c.setLineDash([]);
   c.save();c.translate(927,1288);c.rotate(-.16);path('M-42 -9L42 -32L14 37L-8 9L-21 21L-19 3Z',purple,ink,4);path('M-19 3L42 -32L-8 9L-21 21Z','#fff',ink,3);c.restore();
-  label('待发布',928,1358,27,680,'#645f55','center');
+  label(log?'单轮练习':'待发布',928,1358,27,680,'#645f55','center');
  }
  return canvas
 }
 
 (()=>{
  const dlg=$('#sharePanel'),pic=$('#posterImage'),wait=$('#shareWait'),copyButton=$('#shareCopy'),sendButton=$('#shareSend'),saveButton=$('#shareSave'),input=$('#guideLink'),hint=$('#shareHelp');
- const key='abc-lab-guide-qr-url-v1',local=location.protocol==='file:'||!isPublic(location.hostname),configured=document.querySelector('meta[name="guide-url"]').content.trim();
+ const local=location.protocol==='file:'||!isPublic(location.hostname),configured=document.querySelector('meta[name="guide-url"]').content.trim();
+ // 发布地址变更后，不沿用旧版预览时手动填入的链接。
+ const key='abc-lab-guide-qr-url-v2:'+configured;
  let scene,asset,objectURL,override='',token=0;
  function isPublic(host){
   const h=host.toLowerCase().replace(/\.$/,'');
@@ -1696,7 +1781,7 @@ function sharePicture(id,m,p,thought,href){
   if(!/^https?:\/\/[^/]/i.test(raw)||/\s/.test(raw))throw Error('请填写完整的公开网址，以 https:// 或 http:// 开头。');
   let u;try{u=new URL(raw)}catch{throw Error('请检查网址的域名和路径。')}
   if(!isPublic(u.hostname)||u.username||u.password)throw Error('请使用公开网址，不能使用本地、内网或包含登录信息的地址。');
-  if(u.hash&&!/^#(?:top|practice-\d+|scene-\d+-[012]-[01])$/.test(u.hash))throw Error('请填写指南主页地址，不包含 # 及后面的内容。');
+  if(u.hash&&!/^#(?:top|front|practice-\d+(?:-[012]-(?:quiz|example))?|scene-\d+-[012]-[01])$/.test(u.hash))throw Error('请填写指南主页地址，不包含 # 及后面的内容。');
   u.hash='';
   if(u.href.length>370)throw Error('地址太长，建议使用简短的公开网址。');
   return u.href
@@ -1713,36 +1798,36 @@ function sharePicture(id,m,p,thought,href){
  function busy(on){[sendButton,saveButton,copyButton].forEach(b=>b.disabled=on)}
  async function generate(){
   const call=++token;
-  const {id,m,p}=scene,l=lessons[id];
+  const {id,m,p,log}=scene,l=lessons[id];
   busy(true);hint.textContent='';wait.hidden=false;wait.textContent='正在生成…';pic.hidden=true;release();
   try{
-   const base=publication(),href=base?base+sceneHash(id,m,p):'';
+   const base=publication(),href=base?base+(log?'#practice-'+l.linkId+'-'+m+'-'+log.activity:sceneHash(id,m,p)):'';
    $('#qrInfo').textContent=href?'二维码已生成 · 查看地址':'二维码待发布 · 设置地址';
-   $('#qrDetails').textContent=href?(l.part===3?'扫码打开这组邮件。目标地址为 ':'扫码打开本段对话。目标地址为 ')+href:'尚未设置公开地址，图片保留「待发布」标记。网页发布后自动使用公开页面地址。';
+   $('#qrDetails').textContent=href?(log?'扫码只打开同一练习，不包含你的对话。':l.part===3?'扫码打开这组邮件。目标地址为 ':'扫码打开本段对话。目标地址为 ')+href:log?'未设置公开地址，图片标记为单轮练习。':'尚未设置公开地址，图片保留「待发布」标记。网页发布后自动使用公开页面地址。';
    $('#shareConfig').hidden=!local;
    if(local)$('#qrDetails').textContent+=' 手动设置仅保存在当前浏览器，请勿粘贴带密钥的链接。';
-   const name='Z时代整顿职场指南-'+n(id)+'-'+(labels[m]+'-'+l.roles[p]+'视角')+'.png';
-   const canvas=sharePicture(id,m,p,$('#withThought').checked,href);
-   $('.shareMeta').textContent='PNG · 1080 × 1440 · 3∶4';
+   const name='Z时代整顿职场指南-'+n(id)+'-'+(log?'我的练习':labels[m]+'-'+l.roles[p]+'视角')+'.png';
+   const canvas=sharePicture(id,m,p,!log&&$('#withThought').checked,href,log);
+   $('.shareMeta').textContent=log?'PNG · 1080 × '+canvas.height+' · 单轮练习':'PNG · 1080 × 1440 · 3∶4';
    const blob=await new Promise(ok=>canvas.toBlob(ok,'image/png'));
    if(call!==token||!dlg.open)return;
    if(!blob)throw Error('无法生成图片，请换用系统浏览器重试。');
    asset=typeof File==='function'?new File([blob],name,{type:'image/png'}):Object.assign(blob,{name});
    objectURL=URL.createObjectURL(asset);pic.src=objectURL;
-   pic.alt=l.title+' · '+labels[m]+' · '+l.roles[p]+'视角';
+   pic.alt=log?l.title+' · 整段模拟练习':l.title+' · '+labels[m]+' · '+l.roles[p]+'视角';
    pic.hidden=false;wait.hidden=true;
    sendButton.hidden=!phoneSharePossible(asset);
    copyButton.hidden=!(navigator.clipboard?.write&&window.ClipboardItem);
    busy(false)
   }catch(err){wait.textContent=err.message||'生成失败，请换用浏览器重试。';$('#qrInfo').textContent='检查二维码设置';$('#qrBox').open=true}
  }
- function openShare(){
+ function openShare(custom=false){
   if(dlg.open)return;
-  scene={id:current,m:views[current].mode,p:views[current].pov};
-
+  scene=custom?{id:current,m:views[current].mode,p:0,log:practice.snapshot()}:{id:current,m:views[current].mode,p:views[current].pov};
+  dlg.dataset.custom=String(custom);$('.include').hidden=custom;
   $('.poster').scrollTop=0;
-  $('#shareTitle').textContent=lessons[current].part===3?'分享邮件往来':'分享这段对话';
-  $('.shareHint').textContent='可长按或保存图片，再发到微信、朋友圈或小红书。';
+  $('#shareTitle').textContent=custom?'分享整段练习':lessons[current].part===3?'分享邮件往来':'分享这段对话';
+  $('.shareHint').textContent=custom?'图片包含本题和本次往来。分享前请检查正文、收件人和抄送信息。':'可长按或保存图片，再发到微信、朋友圈或小红书。';
   $('#qrBox').open=false;$('#qrError').textContent='';input.value=override||configured;
   dlg.showModal();dlg.scrollTop=0;generate()
  }
@@ -1774,7 +1859,9 @@ function sharePicture(id,m,p,thought,href){
   try{await navigator.share({files:[asset]})}catch(e){if(e.name!=='AbortError')hint.textContent='系统分享不可用，请先保存图片。'}
  };
  function readHash(){
-  if(location.hash.startsWith('#practice-'))return practice.anchor();
+  if(location.hash==='#top'||!location.hash){current=FRONT;render();return}
+  if(location.hash==='#front')return go(FRONT);
+  if(/^#(?:practice|quiz)-/.test(location.hash))return practice.anchor();
   const match=location.hash.match(/^#scene-(\d+)-([012])-([01])$/);
   if(!match)return;
   const id=byLink.get(Number(match[1]));if(!lessons[id])return;
