@@ -83,7 +83,12 @@ function castIntro(){
 
 const avatar=(person)=>{if(person==='nan'||person==='yan')return portrait(person);let hair=['<path d="M9 30Q1 21 10 17Q5 8 19 9Q23 0 34 8Q46 1 49 14Q60 13 55 29L49 35L46 22Q34 27 32 18Q26 27 20 20L12 32Z" fill="#222"/>','<path fill="#222" d="M10 31Q4 9 26 9Q44 1 53 18V34L48 26Q31 25 24 16Q20 24 14 25Z"/><g fill="white"><circle cx="23" cy="33" r="8"/><circle cx="41" cy="33" r="8"/></g><path d="M31 33h2"/>','<path fill="#222" d="M13 42Q2 40 8 20Q10 4 31 7Q55 6 56 31Q61 44 49 47L47 25L35 17L34 26L29 17L15 26Z"/><circle cx="48" cy="10" r="7" fill="#222"/>','<path fill="#222" d="M11 35Q1 23 16 14L15 9L22 10Q47 -4 54 23L50 34L46 22Q34 27 24 20L15 26Z"/>'];return '<svg class="avatar" viewBox="0 0 64 64" fill="none" stroke="#21201f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="'+['#ffdb56','#cbbbfd','#ffc2ae','#b8dafe'][person]+'"/><rect x="11" y="12" rx="21" width="42" height="42" fill="#ffe0c8"/>'+hair[person]+'<path d="M23 32v3m17-3v3" stroke-width="3.6"/><path d="M29 43q4 3 8 -1"/></svg>'};
 function notify(str){clearTimeout(timer);$('#toast').textContent=str;timer=setTimeout(()=>$('#toast').textContent='',2300)}
-function prefs(){root.dataset.theme=state.theme;if(state.size)root.style.setProperty('--fs',state.size+'px');else root.style.removeProperty('--fs')}
+function prefs(){
+ root.dataset.theme=state.theme;
+ if(state.size)root.style.setProperty('--fs',state.size+'px');else root.style.removeProperty('--fs');
+ const meta=document.querySelector('meta[name="theme-color"]');
+ if(meta)meta.content=state.theme==='dark'?'#181716':state.theme==='white'?'#ffffff':'#faf8f1';
+}
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const allIDs=lessons.map((_,i)=>i);
 function menu(ids=allIDs,full=false){
@@ -101,13 +106,25 @@ function contents(){
 }
 function updateNav(){
  $('#aside').innerHTML=contents();$('#start').textContent=canResume()?'继续阅读':'开始阅读';
+ const bar=$('#readBarFill');if(bar)bar.style.width=(state.read.length/count*100)+'%';
  if(current!==FRONT){
- const saved=state.saved.includes(current);$('#fav').classList.toggle('saved',saved);$('#fav').setAttribute('aria-pressed',saved);$('#fav').title=saved?'取消收藏':'收藏本章';$('#fav').setAttribute('aria-label',$('#fav').title);
+  const saved=state.saved.includes(current);$('#fav').classList.toggle('saved',saved);$('#fav').setAttribute('aria-pressed',saved);$('#fav').title=saved?'取消收藏':'收藏本章';$('#fav').setAttribute('aria-label',$('#fav').title);
+  const doneBtn=$('#markRead');
+  if(doneBtn){
+   const isRead=state.read.includes(current);
+   doneBtn.classList.toggle('done',isRead);doneBtn.setAttribute('aria-pressed',isRead);
+   doneBtn.title=isRead?'取消已读标记':'标记本章已读';doneBtn.setAttribute('aria-label',doneBtn.title);
+  }
  }
  $('#readcount').textContent=state.read.length+' / '+count+' 章已读';
  const b=$('#aside .active'),el=$('#aside');
  if(current===FRONT)el.scrollTop=0;
  else if(b&&b.offsetTop+b.offsetHeight>el.clientHeight-42)el.scrollTop=b.offsetTop-el.clientHeight/2;
+ syncBackTop();
+}
+function syncBackTop(){
+ const btn=$('#backTop');
+ if(btn)btn.hidden=!(current!==FRONT&&scrollY>480);
 }
 const sideLinks=()=>'<div class="sideLinks"><button data-act="tools">话术与邮件</button><button data-act="refs">延伸阅读</button><button data-act="done">后记</button></div>';
 const plain=v=>v.replace(/<[^>]+>/g,'');
@@ -385,6 +402,11 @@ const practice=(()=>{
  const setupPanel=`<details id="aiSetup">
   <summary>用 Agent 配置 AI 回复</summary>
   <p>${local?'本页已接入本机服务。换电脑时，可把提示词发给新电脑上的 Agent。':'把提示词发给这台电脑上的 Codex、Claude Code 等 Agent。配置完成后，点击下方「打开本机自习室」。'}</p>
+  <div class="setupSteps" aria-label="配置步骤">
+   <span><b>1</b>复制下方提示词</span>
+   <span><b>2</b>粘贴给本地 Agent</span>
+   <span><b>3</b>回本页打开自习室</span>
+  </div>
   <div class="setupActions">
    <button type="button" class="ui primary" id="copySetup">${icon('copy')}复制配置提示词</button>
    <button type="button" id="showSetup" aria-controls="setupText" aria-expanded="false">查看全文</button>
@@ -392,6 +414,46 @@ const practice=(()=>{
   <textarea id="setupText" aria-label="Agent 配置提示词" readonly hidden rows="6" spellcheck="false"></textarea>
   <p id="setupStatus" role="status">只复制配置说明，不含你的草稿或密钥。</p>
  </details>`;
+ let aiState='sleep',aiProbed=false;
+ function paintAiBadge(){
+  const el=$('#aiBadge');if(!el||!local)return;
+  const map={ready:['ready','本机 AI 就绪'],sleep:['sleep','发送后唤醒模型'],off:['off','未连接本机服务']};
+  const [st,text]=map[aiState]||map.sleep;
+  el.dataset.state=st;
+  el.lastChild.textContent=text;
+ }
+ function probeStatus(){
+  if(!local||aiProbed)return;
+  aiProbed=true;
+  fetch('/api/status',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(data=>{
+   aiState=data?.ready?'ready':'sleep';paintAiBadge();
+  }).catch(()=>{aiState='off';paintAiBadge()});
+ }
+ function coachChecks(s,l){
+  const text=s.draft.trim(),mail=s.mail,checks=[];
+  const vague=/^(在吗|你好|您好|老师好|老师您好|收到|好的|好|嗯|嗯嗯|谢谢|麻烦了|帮我看下|看一下)[。！!？?~～\s]*$/;
+  checks.push([text.length>=8&&!vague.test(text),text?'已写清具体内容（非纯客套或“在吗”）':'先写清你要说哪件事，避免只发“收到/在吗”']);
+  const hasAction=/(\d|今天|明天|后天|周[一二三四五六日天]|上午|下午|晚上|明早|几点|时|分钟|小时|页|版|表|图|附件|链接|可以吗|可行吗|方便吗|如何|哪个|哪些|还是|建议|请先|先给|能否|要不要|暂定|确认|核对|修改|补充|停用|\?|？)/.test(text);
+  checks.push([hasAction,'包含时间、位置、动作或可回答的问题']);
+  if(mail){
+   const subj=(s.meta?.subject||'').trim();
+   const goodSubj=subj.length>=4&&!/^(老师您好|您好|咨询|请教|回复|邮件|Re:\s*)$/i.test(subj);
+   checks.push([goodSubj,'邮件主题明确（方便老师检索）']);
+   checks.push([!!(s.meta?.to||'').trim(),'已填写收件人']);
+  }else{
+   const cap=240;
+   checks.push([text.length>0&&text.length<=120,text.length>120?'目前偏长（'+text.length+' / '+cap+'），可以再精简一点':'篇幅适中，对方一眼能读完']);
+  }
+  return checks;
+ }
+ function renderCoach(s,l){
+  const box=$('#dCoach');if(!box)return;
+  const tags=l.fields.map(([k])=>'<span>'+esc(k)+'</span>').join('');
+  const checks=coachChecks(s,l).map(([ok,msg])=>'<li class="'+(ok?'ok':'')+'"><span class="ck" aria-hidden="true">'+(ok?'✓':'○')+'</span><span>'+esc(msg)+'</span></li>').join('');
+  box.innerHTML='<div class="coachHead"><b>写作思路 · 本机自检</b><small>仅在当前页实时检查，不保存也不发送</small></div>'+
+   '<div class="coachTags"><span>核心：'+esc(l.take)+'</span>'+tags+'</div>'+
+   '<ul class="coachChecks">'+checks+'</ul>';
+ }
  function bindSetup(input){
   const panel=$('#aiSetup'),text=$('#setupText'),toggle=$('#showSetup'),status=$('#setupStatus');
   text.value=setupPrompt;
@@ -504,7 +566,9 @@ const practice=(()=>{
     el.querySelector('.threadSubject').textContent=(who&&time!=='刚才'?'Re: ':'')+(who?meta.subject.replace(/^Re:\s*/i,''):meta.subject);
     el.querySelector('.threadTo').textContent='收件人　'+(who?s.student.full:meta.to)+(who||!meta.cc?'':'　抄送　'+meta.cc)
    }
-   el.querySelector('.talk').textContent=msg;log.append(el)
+   el.querySelector('.talk').textContent=msg;
+   if(s.busy&&!s.mail&&who===1&&!s.partial&&msg==='正在输入…')el.querySelector('.talk').classList.add('typing');
+   log.append(el)
   }
   log.scrollTop=log.scrollHeight
  }
@@ -552,13 +616,21 @@ const practice=(()=>{
     <button type="button" id="dSample">${quiz?'带入示例':'恢复示例'}</button>
     ${local?copyButton:''}
     <button type="button" id="dPreview" aria-controls="preview" aria-expanded="false">预览</button>
+    <button type="button" id="dCoachBtn" aria-controls="dCoach" aria-expanded="false">思路与自检</button>
     <button type="button" id="${quiz?'dExample':'dQuiz'}">${quiz?'改写本章示例':'返回接招'}</button>
    </div>
    <p id="preview" hidden></p>
+   <div id="dCoach" class="dCoach" hidden></div>
    </div>`;
   const status=mail&&locked?`<span class="dStatus" role="status">${s.sent?icon('check')+'已发送':'发送中…'}</span>`:'';
+  const badge=local&&!mail?`<span class="aiBadge" id="aiBadge" data-state="${aiState}"><i></i><span></span></span>`:local&&!locked?`<span class="aiBadge" id="aiBadge" data-state="${aiState}"><i></i><span></span></span>`:'';
+  const review=done?`<details class="dReview"><summary>对照参考回法与本章要点</summary><div class="dReviewBody">
+   <div class="dReviewTake">核心原则：${esc(l.take)}</div>
+   <div class="dReviewSample"><small>参考回法</small><p>${esc(s.example)}</p><button type="button" id="dCopySample">复制参考句</button></div>
+   <ul class="dReviewList">${l.how.map(([a,b])=>'<li><b>'+esc(a)+'</b>：'+esc(b)+'</li>').join('')}</ul>
+  </div></details>`:'';
   box.innerHTML=`<div class="dTop"><h3 id="practiceTitle">${icon('quiz')}${quiz?'换你接招':'改写示例'}</h3>
-    <span>${title} · ${esc(role)}</span>${status}</div>
+    <span>${title} · ${esc(role)}</span>${badge}${status}</div>
    <div class="dHistory">
     <p class="dSetup">${esc(quiz?l.practice.setup:l.altLeads[s.mode])}</p>
     <div class="dLog" role="log" aria-label="本题往来"></div>
@@ -566,12 +638,18 @@ const practice=(()=>{
    </div>
    ${locked?'':draft}
    ${locked?'':setupPanel}
-   ${done?`<div class="dBar"><button id="dReset" class="simple">重新练习</button>${quiz?'':'<button id="dQuiz" class="simple">返回接招</button>'}<button id="dShare" data-act="dialogPoster" class="ui outline">${icon('share')}${mail?'分享邮件往来':'分享整段对话'}</button></div>`:''}
-   <div class="dPrivacy">${local?'本机 AI 模拟 · 单轮练习，请勿输入隐私信息。':'<button type="button" id="dLocal">打开本机自习室</button> · 带上草稿，在新标签页发送。'}</div>`;
+   ${done?`<div class="dBar"><button id="dReset" class="simple">重新练习</button>${quiz?'':'<button id="dQuiz" class="simple">返回接招</button>'}<button id="dShare" data-act="dialogPoster" class="ui outline">${icon('share')}${mail?'分享邮件往来':'分享整段对话'}</button></div>${review}`:''}
+   <div class="dPrivacy">${local?'本机 AI 模拟 · 单轮练习，按 ⌘/Ctrl + Enter 发送，请勿输入隐私信息。':'<button type="button" id="dLocal">打开本机自习室</button> · 带上草稿，在新标签页发送。'}</div>`;
   drawLog(s);
+  paintAiBadge();
+  probeStatus();
   if(done){
    if(!quiz)$('#dQuiz').onclick=()=>show(true);
    $('#dReset').onclick=()=>{sessions.delete(s.key);paint();$('#dInput').focus({preventScroll:true})};
+   const cs=$('#dCopySample');
+   if(cs)cs.onclick=async()=>{
+    try{await navigator.clipboard.writeText(s.example);notify('已复制参考句')}catch{notify('请长按或手动选中复制')}
+   };
   }
   if(locked)return;
   if(quiz)choose(s.choice);
@@ -600,7 +678,8 @@ const practice=(()=>{
    $('#copy').disabled=!text||!!err;
    $('#dCount').textContent=s.draft.length+' / '+cap;
    notice.textContent=err||s.error||'';
-   if(send)send.disabled=!text||!!err
+   if(send)send.disabled=!text||!!err;
+   if(!$('#dCoach').hidden)renderCoach(s,l);
   }
   function edit(){
    if(s.choice!==undefined)choose(undefined);
@@ -610,6 +689,12 @@ const practice=(()=>{
    const preview=$('#preview');
    preview.hidden=!preview.hidden;
    $('#dPreview').setAttribute('aria-expanded',String(!preview.hidden));
+  };
+  $('#dCoachBtn').onclick=()=>{
+   const coach=$('#dCoach');
+   coach.hidden=!coach.hidden;
+   $('#dCoachBtn').setAttribute('aria-expanded',String(!coach.hidden));
+   if(!coach.hidden)renderCoach(s,l);
   };
   input.addEventListener('focus',warm,{once:true});
   for(const [k,el] of Object.entries(metaFields)){el.value=s.meta[k];el.disabled=!!s.busy;el.oninput=edit}
@@ -668,7 +753,7 @@ const practice=(()=>{
    }else value=await res.json();
    if(res.ok&&typeof value?.reply==='string'&&value.reply.trim()){
     s.lines.push(message,[stamp(),1,value.reply.trim(),message[3]]);s.draft='';
-    s.sent=true;
+    s.sent=true;aiState='ready';
    }else s.error=value?.error||'回复中断，草稿已保留，请重试。'
   }catch(e){s.error=ac.signal.aborted?'等待超时，草稿已保留，请重试。':'无法连接本机自习室，请检查服务后重试。'}
   finally{
@@ -720,11 +805,11 @@ function render(){
  const l=lessons[current],last=current===count-1,part=l.part;
  $('#chapter').style.setProperty('--accent',l.color);
  $('#chapter').innerHTML='<div class="mobile"><button class="ui" data-act="toc">'+icon('book')+'' +partName(part)+' · '+l.tag+' ﹀</button><span id="readcount"></span></div>'+
- '<div class="sectionTitle"><span class="bigNumber">'+n(current)+'</span><h2>'+l.title+'</h2><button class="iconbtn" id="fav" data-act="save">'+icon('bookmark')+'</button></div><p class="lead">'+l.lead+'</p><section class="scene" id="scene" aria-label="模拟对话" aria-live="polite"></section>'+
+ '<div class="sectionTitle"><span class="bigNumber">'+n(current)+'</span><h2>'+l.title+'</h2><div class="titleBtns"><button class="iconbtn" id="markRead" data-act="toggleRead" aria-pressed="false" title="标记本章已读" aria-label="标记本章已读">'+icon('check')+'</button><button class="iconbtn" id="fav" data-act="save">'+icon('bookmark')+'</button></div></div><p class="lead">'+l.lead+'</p><section class="scene" id="scene" aria-label="模拟对话" aria-live="polite"></section>'+
  '<h3>'+l.take+'</h3><p>'+l.body+'</p><ul class="tips">'+l.how.map(([a,b],i)=>'<li><span class="tipNo">'+(i+1)+'</span><div><b>'+a+'</b><p>'+b+'</p></div></li>').join('')+'</ul>'+
  (part===3?mailRows(current):'')+
  '<section id="studio" class="tryout" aria-labelledby="practiceTitle"></section>'+
- '<details><summary>本章取材与说明</summary><p>人物、对话与内心独白均为原创模拟，方便从两边理解同一件事。'+(l.source?'延伸阅读　<a href="'+l.source[1]+'" target="_blank" rel="noopener noreferrer">'+l.source[0]+' ↗</a>。'+l.source[2]:'研究项目及数据均为虚构。</p>'+reference(part)+'<p>')+'</p></details>'+
+ '<details><summary>本章取材与说明</summary><p>人物、对话与内心独白均为原创模拟，方便从两边理解同一件事。'+(l.source?'延伸阅读　<a href="'+l.source[1]+'" target="_blank" rel="noopener noreferrer">'+l.source[0]+' ↗</a>。'+l.source[2]+'</p>':'研究项目及数据均为虚构。</p>'+reference(part))+'</details>'+
  (byPart[part].at(-1)===current?'<div class="bookend">'+partArt(part)+'<div><p class="fine">'+partName(part)+' · 留一句给自己</p><b>'+notes[part]+'</b></div></div>':'')+
  '<div class="row end"><button class="ui simple" data-act="prev">'+icon('prev')+(current?'上一章':'写在前面')+'</button><button data-act="next" class="ui primary">'+(last?'读完本章 · 后记':'读完本章 · 下一章')+icon(last?'check':'next')+'</button></div>';
  updateNav();chat();practice.paint()
@@ -736,7 +821,7 @@ function popup(name){
  if(name==='tools'){title='实用工具箱';content=toolsView()}
  if(name==='refs'){title='延伸阅读';content=refs()}
  if(name==='favorites'){title='我的收藏';content=state.saved.length?menu(state.saved):'<div class="empty">'+icon('bookmark')+'点章节标题旁的书签，把想再读的章节留在这里。</div>'}
- if(name==='settings'){title='阅读设置';content=switcher('正文字号','size',[[16,'小'],[0,'默认'],[20,'大'],[22,'特大']])+switcher('页面底色','theme',[['paper','暖纸'],['white','纯白']])+'<p class="fine">'+(disk?'阅读进度、收藏和偏好保存在当前浏览器中。':'当前浏览器限制本地存储，进度仅在本次阅读期间有效。')+'改写的消息不会存入浏览器。<br>可用 ← 和 → 键切换章节。</p>'}
+ if(name==='settings'){title='阅读设置';content=switcher('正文字号','size',[[16,'小'],[0,'默认'],[20,'大'],[22,'特大']])+switcher('页面底色','theme',[['paper','暖纸'],['white','纯白'],['dark','墨夜']])+'<p class="fine">'+(disk?'阅读进度、收藏和偏好保存在当前浏览器中。':'当前浏览器限制本地存储，进度仅在本次阅读期间有效。')+'改写的消息不会存入浏览器。<br>可用 ← / → 翻章，1–3 换人，V 换视角，T 开目录，/ 搜索。</p>'}
  if(name==='done'){
   title=state.read.length===count?'全书读完啦！':'后记';
   const missing=allIDs.filter(x=>!state.read.includes(x));
@@ -785,6 +870,7 @@ document.addEventListener('click',e=>{
  if(act==='prev')return go(current-1);
  if(act==='next'){if(!state.read.includes(current))state.read.push(current);remember();updateNav();return current===count-1?popup('done'):go(current+1)}
  if(act==='save'){let existing=state.saved.includes(current);state.saved=existing?state.saved.filter(i=>i!==current):[...state.saved,current];remember();updateNav();notify(existing?'已取消收藏':'已收藏第 '+n(current)+' 章');return}
+ if(act==='toggleRead'){let existing=state.read.includes(current);state.read=existing?state.read.filter(i=>i!==current):[...state.read,current];remember();updateNav();notify(existing?'已取消已读标记':'已标为已读');return}
  if([...modes,'swap','compare'].includes(act)){
    const v=views[current];
    if(act==='swap')v.pov^=1;
@@ -800,5 +886,21 @@ document.addEventListener('click',e=>{
 
 });
 panel.addEventListener('click',e=>{if(e.target===panel){let r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)panel.close()}});
-document.addEventListener('keydown',e=>{if(panel.open||$('#sharePanel').open||e.target.matches('textarea,input')||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==='/'){e.preventDefault();popup('search');return}if(e.key==='ArrowRight')go(current+1);if(e.key==='ArrowLeft')go(current-1)});
+document.addEventListener('keydown',e=>{
+ if(panel.open||$('#sharePanel').open||e.target.matches('textarea,input')||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.key==='/'){e.preventDefault();popup('search');return}
+ if(e.key==='t'||e.key==='T'){e.preventDefault();popup('toc');return}
+ if(e.key==='ArrowRight')return go(current+1);
+ if(e.key==='ArrowLeft')return go(current-1);
+ if(current!==FRONT&&['1','2','3'].includes(e.key)){
+  const v=views[current]??={mode:0,pov:0};
+  v.mode=Number(e.key)-1;chat();syncAddress();notify('已切换为'+labels[v.mode]);return;
+ }
+ if(current!==FRONT&&(e.key==='v'||e.key==='V')){
+  const v=views[current]??={mode:0,pov:0};
+  v.pov^=1;chat();syncAddress();notify('已切换为'+lessons[current].roles[v.pov]+'视角');return;
+ }
+});
+window.addEventListener('scroll',syncBackTop,{passive:true});
+$('#backTop')?.addEventListener('click',()=>$('#book').scrollIntoView({behavior:'smooth',block:'start'}));
 prefs();remember();render();

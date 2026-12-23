@@ -7,9 +7,10 @@
 <!-- 指南发布地址留空时，公开部署自动取当前页面；如需固定网址，在下方 content 填写正式链接。 -->
  <meta name="guide-url" content="https://biochaogroup.github.io/Z-Guide/">
  <meta name="theme-color" content="#faf8f1"><style>
-*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:92px;--bg:#faf8f1;--ink:#1c1b1a;--mute:#68645d;--paper:#fffef9;--tint:#f0ede4;--rule:#d8d5ca;--yellow:#ffda43;--lilac:#d7c9ff;--line:1.85;--fs:18px}
-html[data-theme="white"]{--bg:#fff;--tint:#f4f5f7;--paper:#fbfbfd;--rule:#ddd}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:92px;--bg:#faf8f1;--ink:#1c1b1a;--sub-ink:#47453f;--mute:#68645d;--paper:#fffef9;--tint:#f0ede4;--rule:#d8d5ca;--yellow:#ffda43;--lilac:#d7c9ff;--mark-bg:#ffdf6f;--link:#5b3b91;--link-hover:#7051ab;--chat-bg:#f3f2ed;--bubble-bg:#fff;--bubble-bd:#dfddd4;--self-bg:#ffe379;--self-bd:#f5d251;--thought-bg:#fff5ce;--thought-ink:#51432c;--thought-bd:#89794f;--scene-card-bg:#fbfaff;--scene-card-bd:#dcd8e8;--setup-bg:#f3eeff;--setup-bd:#cfc1ef;--soft-purple:#eee7ff;--active-bg:#ffdf59;--active-ink:#1c1b1a;--bar-track:#e3ded3;--bar-fill:#8268cf;--line:1.85;--fs:18px}
+html[data-theme="white"]{--bg:#fff;--tint:#f4f5f7;--paper:#fbfbfd;--rule:#ddd;--chat-bg:#f3f4f7}
+html[data-theme="dark"]{color-scheme:dark;--bg:#181716;--ink:#ede9e0;--sub-ink:#cfc9be;--mute:#a39d92;--paper:#22201e;--tint:#2b2926;--rule:#3a3732;--yellow:#d4b132;--lilac:#574685;--mark-bg:#6e5b19;--link:#c4b0fa;--link-hover:#d9ccff;--chat-bg:#1e1d1b;--bubble-bg:#2a2825;--bubble-bd:#413d37;--self-bg:#5a4d1e;--self-bd:#7f6d2c;--thought-bg:#2b2619;--thought-ink:#e7d7b2;--thought-bd:#8d7843;--scene-card-bg:#242228;--scene-card-bd:#413c4b;--setup-bg:#262133;--setup-bd:#544675;--soft-purple:#2d2640;--active-bg:#d4b132;--active-ink:#181716;--bar-track:#34312d;--bar-fill:#a289f0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "PingFang SC","Hiragino Sans GB",system-ui,-apple-system,"Microsoft YaHei","Noto Sans CJK SC",sans-serif;-webkit-font-smoothing:antialiased}
 h1,h2,h3,p,blockquote,figure{margin:0}
 button,a,input,textarea{color:inherit;font:inherit}button,a{touch-action:manipulation}button{padding:0;border:0;background:none;cursor:pointer}button{text-align:inherit}a{text-decoration:none}
 button:disabled{opacity:.5;cursor:default}
@@ -19,8 +20,10 @@ svg{flex-shrink:0;vertical-align:middle}.ico{width:1.25em;height:1.25em;stroke:c
 .wrap{width:min(1140px,89%);margin:auto}
 header{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--rule)}
 nav{display:flex;align-items:center;justify-content:space-between;height:73px}
+.readBar{height:3px;background:transparent;position:relative;overflow:hidden}
+.readBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8268cf,#b499fa);transition:width .35s ease}
 .brand{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:900;letter-spacing:.03em;-webkit-text-stroke:.45px}
-.logo{width:46px}nav .actions{display:flex;align-items:center;gap:30px}nav button{min-height:42px}nav .ui:hover,.simple:hover{color:#7051ab}nav .actions .ico{width:21px;height:21px}
+.logo{width:46px}nav .actions{display:flex;align-items:center;gap:30px}nav button{min-height:42px}nav .ui:hover,.simple:hover{color:var(--link-hover)}nav .actions .ico{width:21px;height:21px}
 .aa{font:600 21px/1 Arial;letter-spacing:-1px}
 #cover{display:grid;grid-template-columns:1fr 1fr;align-items:center;position:relative;padding:clamp(38px,4.1vw,62px) 0 clamp(40px,4vw,60px)}
 .copy{padding-left:6px;position:relative;z-index:1}
@@ -30,9 +33,9 @@ h1{font-size:clamp(48px,5.18vw,69px);line-height:1.22;font-weight:900;letter-spa
 h1 .mark{position:relative;display:inline-block;isolation:isolate}
 .mark svg{position:absolute;width:107%;height:44%;bottom:4%;left:-3%;z-index:-1}
 .plane{width:1.7em;margin-left:.25em;transform:rotate(4deg);vertical-align:baseline}
-.sub{font-size:clamp(16px,1.41vw,19px);margin:19px 0 27px;color:#47453f;letter-spacing:.035em}
+.sub{font-size:clamp(16px,1.41vw,19px);margin:19px 0 27px;color:var(--sub-ink);letter-spacing:.035em}
 .cta{display:flex;align-items:center;gap:20px}
-.primary{border-radius:30px;padding:14px 25px;background:var(--ink);color:white;font-size:16px;gap:15px;transition:transform .18s,box-shadow .18s}
+.primary{border-radius:30px;padding:14px 25px;background:var(--ink);color:var(--bg);font-size:16px;gap:15px;transition:transform .18s,box-shadow .18s}
 .primary:hover{transform:translateY(-2px);box-shadow:3px 4px 0 #bca3fa}
 .primary .ico{width:21px;height:21px;stroke-width:2.2}
 .meta{color:var(--mute);font-size:14px}.meta i{margin:0 6px;font-style:normal}
@@ -43,43 +46,48 @@ aside{position:sticky;top:100px;padding:37px 32px 22px 0}
 aside h3,.paneltoc h3{font-weight:800;font-size:21px;margin:8px 0 18px;letter-spacing:-.02em}
 .menu{display:grid;gap:7px}.menu button{display:flex;line-height:1.55;align-items:center;width:100%;gap:13px;padding:13px 10px;border-radius:9px;font-size:15px;position:relative}
 .menu button:hover,.iconbtn:hover,summary:hover{background:var(--tint)}
-.menu button.active{background:#ffdf59;font-weight:700}
-.menu .idx,.mono{font:600 14px Menlo,monospace}
-.idx{color:var(--mute)}.active .idx{color:var(--ink)}
+.menu button.active{background:var(--active-bg);color:var(--active-ink);font-weight:700}
+.menu .idx,.mono{font:600 14px Menlo,monospace;font-variant-numeric:tabular-nums}
+.idx{color:var(--mute)}.active .idx{color:var(--active-ink)}
 .menu .ico{width:18px;margin-left:auto}
-.bar{height:5px;background:#e3ded3;border-radius:4px;overflow:hidden;margin:10px 0 4px}.bar i{display:block;height:100%;background:#8268cf;transition:width .25s}
+.bar{height:5px;background:var(--bar-track);border-radius:4px;overflow:hidden;margin:10px 0 4px}.bar i{display:block;height:100%;background:var(--bar-fill);transition:width .25s}
 .progress{margin:25px 10px 0;padding-top:16px;border-top:1px solid var(--rule);font-size:13px;color:var(--mute)}.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
 main{padding:38px 7px 0 min(4.6vw,62px);min-width:0;border-left:1px solid var(--rule);font-size:var(--fs);line-height:var(--line)}
 .sectionTitle{display:flex;align-items:center;gap:17px}
 .sectionTitle h2{font-size:clamp(27px,2.62vw,36px);font-weight:850;letter-spacing:-.045em;line-height:1.35;-webkit-text-stroke:.4px}
-.bigNumber{font:bold italic 25px/1.2 Arial;padding:4px 12px;display:inline-block;background:var(--accent);border:2px solid;border-radius:50%;transform:rotate(-8deg);letter-spacing:-.04em;flex-shrink:0}
+.bigNumber{font:bold italic 25px/1.2 Arial;font-variant-numeric:tabular-nums;padding:4px 12px;display:inline-block;background:var(--accent);color:#1c1b1a;border:2px solid var(--ink);border-radius:50%;transform:rotate(-8deg);letter-spacing:-.04em;flex-shrink:0}
+.titleBtns{display:flex;align-items:center;gap:4px;margin-left:auto;flex-shrink:0}
 .iconbtn{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;margin-left:auto;flex-shrink:0;font-size:20px}
-.saved .ico,.favorite .ico{fill:var(--yellow)}.lead{margin:18px 0 25px;color:#46433e}
+.titleBtns .iconbtn{margin-left:0}
+#markRead.done{background:var(--soft-purple);color:var(--link)}
+#markRead.done .ico{stroke-width:2.5}
+.saved .ico,.favorite .ico{fill:var(--yellow)}.lead{margin:18px 0 25px;color:var(--sub-ink)}
 .scene{border:1.7px solid var(--ink);border-radius:19px;overflow:hidden;background:var(--paper);box-shadow:3px 3px 0 var(--ink);margin-bottom:36px}
-.casebar{padding:15px 23px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1.5px solid var(--ink);background:var(--accent)}
+.casebar{padding:15px 23px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1.5px solid var(--ink);background:var(--accent);color:#1c1b1a}
 .casebar b{font-size:16px;font-weight:800;display:flex;align-items:center;gap:8px}
-.switch{display:inline-flex;gap:3px;background:var(--paper);border:1.5px solid var(--ink);border-radius:24px;padding:3px;flex-shrink:0}
+.switch{display:inline-flex;gap:3px;background:var(--paper);color:var(--ink);border:1.5px solid var(--ink);border-radius:24px;padding:3px;flex-shrink:0}
 .switch button{padding:6px 14px;border-radius:22px;font-size:14px;line-height:1.5;font-weight:600}
-.switch button[aria-pressed=true]{color:white;background:var(--ink)}
-.chat{background:#f3f2ed;padding:18px 25px 24px;font-size:.92em;line-height:1.6}
-.chatHead{font-size:13px;color:#655f57;display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.chatHead button{color:var(--ink);font-size:14px;gap:5px;padding:5px 10px;border:1px solid #b5b0aa;border-radius:24px;background:white}
-.chatHead button:hover,.outline:hover,.chip:hover{background:#fff1a3}
-.msg{display:flex;gap:12px;margin-top:14px;align-items:flex-start}
+.switch button[aria-pressed=true]{color:var(--bg);background:var(--ink)}
+.chat{background:var(--chat-bg);padding:18px 25px 24px;font-size:.92em;line-height:1.6}
+.chatHead{font-size:13px;color:var(--mute);display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.chatHead button{color:var(--ink);font-size:14px;gap:5px;padding:5px 10px;border:1px solid var(--rule);border-radius:24px;background:var(--paper)}
+.chatHead button:hover,.outline:hover,.chip:hover{background:var(--yellow);color:#1c1b1a}
+@keyframes msgIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.msg{display:flex;gap:12px;margin-top:14px;align-items:flex-start;animation:msgIn .18s ease-out}
 .avatar{flex-shrink:0;width:39px;height:39px}.msg.self{flex-direction:row-reverse}
 .msg>div{max-width:77%;display:flex;flex-direction:column;align-items:flex-start}.self>div{align-items:flex-end}
-.who{font-size:12px;color:var(--mute);margin-bottom:3px}
-.talk{padding:9px 15px;background:white;white-space:pre-line;overflow-wrap:anywhere;border:1px solid #dfddd4;border-radius:3px 14px 14px 14px}
-.self .talk{background:#ffe379;border-color:#f5d251;border-radius:14px 3px 14px 14px}
-.thought{background:#fff5ce;border-top:1.5px dashed #89794f;padding:16px 25px 18px;font-size:.92em;line-height:1.7;text-align:left}
+.who{font-size:12px;color:var(--mute);margin-bottom:3px;font-variant-numeric:tabular-nums}
+.talk{padding:9px 15px;background:var(--bubble-bg);white-space:pre-line;overflow-wrap:anywhere;border:1px solid var(--bubble-bd);border-radius:3px 14px 14px 14px}
+.self .talk{background:var(--self-bg);border-color:var(--self-bd);border-radius:14px 3px 14px 14px}
+.thought{background:var(--thought-bg);border-top:1.5px dashed var(--thought-bd);padding:16px 25px 18px;font-size:.92em;line-height:1.7;text-align:left;animation:msgIn .2s ease-out}
 .thought b{display:flex;align-items:center;gap:7px;font-size:15px;line-height:1.4}
 .thought svg{width:28px;height:25px}
-.thought p{margin-top:5px;color:#51432c}
+.thought p{margin-top:5px;color:var(--thought-ink)}
 main h3{font-size:1.27em;letter-spacing:-.02em;line-height:1.5;margin:32px 0 14px;font-weight:800}
-main h3 .ico{margin-right:9px;vertical-align:-.25em;stroke-width:2.1}strong{background:linear-gradient(transparent 58%,#ffdf6f 58%,#ffdf6f 96%,transparent 96%)}
+main h3 .ico{margin-right:9px;vertical-align:-.25em;stroke-width:2.1}strong{background:linear-gradient(transparent 58%,var(--mark-bg) 58%,var(--mark-bg) 96%,transparent 96%)}
 .tips{margin-top:21px;list-style:none;padding:0}
 .tips li{display:flex;gap:17px;padding:18px 0;border-bottom:1px solid var(--rule);font-size:.94em}
-.tipNo{background:var(--accent);display:grid;place-items:center;flex-shrink:0;width:27px;height:27px;border-radius:50%;font:bold 15px Arial;margin-top:3px}
-.tips p{margin-top:4px;color:#49463e}
+.tipNo{background:var(--accent);color:#1c1b1a;display:grid;place-items:center;flex-shrink:0;width:27px;height:27px;border-radius:50%;font:bold 15px Arial;margin-top:3px}
+.tips p{margin-top:4px;color:var(--sub-ink)}
 .feedback:empty{display:none}
 .hint,.fine{font-size:14px;color:var(--mute);line-height:1.7}
 label{display:block;margin-top:15px;font-weight:600;font-size:.88em}
@@ -89,7 +97,7 @@ textarea{width:100%;resize:vertical;background:var(--paper);padding:10px 13px;bo
 .simple{font-size:14px;font-weight:500;padding:10px}
 .outline,.chip{padding:10px 16px;border:1.4px solid;border-radius:24px;background:var(--paper)}
 details{font-size:14px;color:var(--mute);margin:26px 0;line-height:1.8}
-summary{cursor:pointer;padding:6px 0}details a{color:#5b3b91;text-decoration:underline;text-underline-offset:3px}
+summary{cursor:pointer;padding:6px 0}details a{color:var(--link);text-decoration:underline;text-underline-offset:3px}
 .end{padding:26px 0 50px;border-top:1px solid var(--rule);margin-top:26px}
 .end .ui{font-size:15px}.end .primary{padding:13px 20px;gap:9px}
 footer{border-top:1px solid var(--rule);font-size:13px;color:var(--mute);padding:25px 0 32px}
@@ -127,14 +135,14 @@ h1{font-size:clamp(48px,5.62vw,75px);line-height:1.16;letter-spacing:-.01em}
 .scene[data-mode="2"]{--bar:#afdac6;--wash:#e8f6ee}
 .casebar{background:var(--bar);padding:14px 20px}
 .modes button{display:flex;align-items:center;gap:4px}
-.modes .ico{width:18px;height:18px;stroke:#161616}
+.modes .ico{width:18px;height:18px;stroke:currentColor}
 .modes button[aria-pressed=true] .ico{stroke:#ffdb35}
-.modes button:hover:not([aria-pressed=true]){background:#eeeae3}
+.modes button:hover:not([aria-pressed=true]){background:var(--tint)}
 .chatHead{margin-bottom:12px}
 
-.verdict{border-top:1px solid #1c1b1a2b;background:var(--wash);padding:19px 25px;font-size:.93em}
-.verdict b{font-size:1.1em;letter-spacing:-.02em}.verdict p{margin:6px 0 14px}.verdict .ui{font-size:14px;border:1.3px solid;background:var(--paper);border-radius:23px;padding:9px 15px}
-.verdict .ui:hover{background:var(--yellow)}
+.verdict{border-top:1px solid var(--rule);background:var(--wash);padding:19px 25px;font-size:.93em}
+.verdict b{font-size:1.1em;letter-spacing:-.02em}.verdict p{margin:6px 0 14px}.verdict .ui{font-size:14px;border:1.3px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:23px;padding:9px 15px}
+.verdict .ui:hover{background:var(--yellow);color:#1c1b1a}
 .feedback b{font-size:1.04em}.feedback p{margin-top:5px}textarea{min-height:74px}
 @media(max-width:1050px){.casebar{padding:12px 14px}.modes button{padding:6px 10px}}
 @media(max-width:880px){h1{font-size:6.2vw}}
@@ -183,8 +191,8 @@ h1{font-size:clamp(40px,12.4vw,63px)}.chaos{font-size:15px}
 #shareConfig .ui{padding:7px 13px;font-size:14px}
 #shareConfig button{min-height:36px}
 #resetLink{text-decoration:underline;text-underline-offset:4px}
-#scene .verdict .gen{background:var(--ink);color:white;border-color:var(--ink)}
-#scene .verdict .gen:hover{background:#48433d}
+#scene .verdict .gen{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#scene .verdict .gen:hover{opacity:.88}
 .verdictActions{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 @media(max-width:700px){
  #sharePanel{width:min(95vw,450px);padding:10px 15px 17px}
@@ -223,11 +231,11 @@ aside h3{margin:6px 0 12px}
 #panel{padding-top:0}
 .panelTitle{position:sticky;top:0;background:var(--bg);padding:16px 0 10px;z-index:3;border-bottom:1px solid var(--rule)}
 #panel .panelTitle{margin-bottom:13px}
-.sideLinks{margin:10px 0 8px;padding:2px 10px;font-size:14px;background:#eee7ff;border-radius:9px}
-.findBox{display:block;width:100%;padding:11px 13px;border:1px solid #bdb8ad;background:var(--paper);font:inherit;font-size:16px;border-radius:10px}
+.sideLinks{margin:10px 0 8px;padding:2px 10px;font-size:14px;background:var(--soft-purple);border-radius:9px}
+.findBox{display:block;width:100%;padding:11px 13px;border:1px solid var(--rule);background:var(--paper);font:inherit;font-size:16px;border-radius:10px}
 .hit{display:block;padding:13px 5px;line-height:1.7;border-bottom:1px solid var(--rule);width:100%;overflow-wrap:anywhere}
 .hit:hover{background:var(--tint)}.hit span{display:block;color:var(--mute);font-size:14px}
-mark{background:#ffdc5c}.hitCount{padding:14px 4px 0}
+mark{background:var(--mark-bg);color:var(--ink)}.hitCount{padding:14px 4px 0}
 .front p{margin:13px 0;line-height:1.9;font-size:var(--fs)}
 .front .sign{text-align:right;color:var(--mute);font-size:16px}
 .front h3{font-size:22px;margin:8px 0}
@@ -243,8 +251,8 @@ mark{background:#ffdc5c}.hitCount{padding:14px 4px 0}
 #toolList input[type=checkbox]{accent-color:var(--ink);flex-shrink:0;width:19px;height:19px;margin:3px 0 0}
 #sample{margin:14px 0;font-size:16px;min-height:150px;line-height:1.75}
 #exampleNote{padding:10px 0}
-.mailList{border-radius:15px;padding:20px;background:#eee7ff;margin:26px 0}
-.mailList b{display:block;margin-bottom:11px}.mailList button{border-top:1px solid #d1c4e5;padding:10px 0;width:100%;font-size:.92em}
+.mailList{border-radius:15px;padding:20px;background:var(--soft-purple);margin:26px 0}
+.mailList b{display:block;margin-bottom:11px}.mailList button{border-top:1px solid var(--rule);padding:10px 0;width:100%;font-size:.92em}
 .bookend{padding:15px;border-radius:10px;background:var(--tint);gap:15px;display:flex;align-items:center;margin:26px 0;font-size:.91em}
 .bookend .fine{font-size:13px}
 .toolJump{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.toolJump button{font-size:14px;border:1px solid var(--rule);border-radius:22px;padding:5px 11px}
@@ -351,12 +359,12 @@ mark{background:#ffdc5c}.hitCount{padding:14px 4px 0}
 /* 同一条会话里展示出题、选项和自写回复。 */
 #studio{margin:38px 0;padding:0;border:1.6px solid var(--ink);border-radius:17px;box-shadow:3px 4px var(--ink);overflow:hidden;background:var(--paper);--ml-line:#e0e2ed;--ml-sub:#61687d;container-type:inline-size}
 #studio [hidden]{display:none!important}
-.dTop{display:flex;align-items:center;padding:14px 20px;background:var(--accent);border-bottom:1.5px solid var(--ink);gap:8px;flex-wrap:wrap}
+.dHistory{background:var(--chat-bg);padding:16px 22px 20px;line-height:1.6;font-size:.92em}
+.dSetup{font-size:.95em;color:var(--sub-ink)}
+.dTop{display:flex;align-items:center;padding:14px 20px;background:var(--accent);color:#1c1b1a;border-bottom:1.5px solid var(--ink);gap:8px;flex-wrap:wrap}
 #studio h3{font-size:1.12em;line-height:1.4;margin:0 auto 0 0}
 .dTop>span{font-size:14px;font-weight:550;line-height:1.5}
-.dStatus{display:inline-flex;align-items:center;gap:4px;background:var(--paper);padding:3px 9px;border-radius:12px}
-.dHistory{background:#f3f2ed;padding:16px 22px 20px;line-height:1.6;font-size:.92em}
-.dSetup{font-size:.95em;color:#59544c}
+.dStatus{display:inline-flex;align-items:center;gap:4px;background:var(--paper);color:var(--ink);padding:3px 9px;border-radius:12px}
 .dLog .talk{white-space:pre-wrap;overflow-wrap:anywhere}
 .dLog .msg>div,.feedback .msg>div{max-width:85%}
 .dReason{display:flex;align-items:baseline;gap:8px 12px;flex-wrap:wrap;margin-top:18px;border-top:1px dashed #c5bdb1;padding-top:12px}
@@ -365,11 +373,12 @@ mark{background:#ffdc5c}.hitCount{padding:14px 4px 0}
 .dWriter{padding:6px 20px 0;border-top:1px solid var(--rule)}
 #studio .choice,.dEntry{display:grid;width:100%;align-items:baseline;grid-template-columns:28px minmax(0,1fr);gap:12px;padding:11px 6px;line-height:1.6;border:none;border-bottom:1px solid var(--rule);border-radius:0;font-size:.92em}
 #studio .choice:hover{background:var(--tint)}
-#studio .choice[aria-pressed=true]{background:#fff2b8}
-#studio .choice b,.dEntry label{margin:0;border:1px solid #c9c4b8;border-radius:8px;background:var(--paper);text-align:center;font:700 15px/26px Arial}
-#studio .choice[aria-pressed=true] b{background:var(--ink);color:white;border-color:var(--ink)}
+#studio .choice[aria-pressed=true]{background:var(--thought-bg)}
+#studio .choice b,.dEntry label{margin:0;border:1px solid var(--rule);border-radius:8px;background:var(--paper);color:var(--ink);text-align:center;font:700 15px/26px Arial}
+#studio .choice[aria-pressed=true] b{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #studio .dEntry{grid-template-columns:28px minmax(0,1fr) auto;align-items:center;padding:14px 6px 7px;border:none}
-.dEntry label{cursor:text;background:var(--lilac);border-color:var(--ink)}
+.dEntry label{cursor:text;background:var(--lilac);color:#1c1b1a;border-color:var(--ink)}
+html[data-theme="dark"] .dEntry label{color:#f5f2ec}
 #dInput{display:block;min-width:0;min-height:38px;max-height:250px;margin:0;padding:6px 1px;resize:none;line-height:1.55;font-size:max(16px,1em);background:transparent;border:none;border-bottom:1.6px solid var(--ink);border-radius:0;outline:none}
 #dInput:focus{border-color:#7851bc;box-shadow:0 1px #7851bc}
 .dEntry .primary{padding:10px 18px;gap:6px;white-space:nowrap;font-size:15px}
@@ -377,24 +386,25 @@ mark{background:#ffdc5c}.hitCount{padding:14px 4px 0}
 .dEntry .ico{width:18px;height:18px}
 .editTools,.dBar{display:flex;align-items:center;flex-wrap:wrap;gap:5px 16px;font-size:13px;color:var(--mute)}
 .editTools{padding:0 6px 4px 46px}
-.editTools button,.dPrivacy button{font-weight:550;color:#514583;padding:4px 0}
+.editTools button,.dPrivacy button{font-weight:550;color:var(--link);padding:4px 0}
 .editTools button:hover,.dPrivacy button:hover{text-decoration:underline}
 .editTools button:last-child{margin-left:auto}
 #studio #preview{padding:12px;margin:6px;background:var(--tint);border-radius:8px;font-size:.9em}
-#dNotice:not(:empty){color:#98361f;font-size:14px;padding:6px}
+#dNotice:not(:empty){color:#ad3618;font-size:14px;padding:6px}
+html[data-theme="dark"] #dNotice:not(:empty){color:#ff9e85}
 .dPrivacy{color:var(--mute);font-size:12px;line-height:1.55;padding:8px 20px 13px}
 #aiSetup{margin:6px 20px 0;color:var(--ink);font-size:14px;line-height:1.6}
-#aiSetup summary{font-weight:650;color:#514583;width:fit-content}
+#aiSetup summary{font-weight:650;color:var(--link);width:fit-content}
 #aiSetup summary:hover{text-decoration:underline}
-#aiSetup[open]{padding:4px 15px 12px;border:1px solid #cfc1ef;border-radius:12px;background:#f3eeff}
+#aiSetup[open]{padding:6px 16px 13px;border:1px solid var(--setup-bd);border-radius:12px;background:var(--setup-bg)}
 #aiSetup[open] summary{color:var(--ink);font-size:16px}
 .setupActions{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;margin:11px 0 7px}
 #copySetup{font-size:14px;padding:10px 16px;gap:7px}
 #copySetup .ico{width:17px;height:17px}
-#showSetup{color:#514583;font-size:14px;padding:6px 0}
+#showSetup{color:var(--link);font-size:14px;padding:6px 0}
 #showSetup:hover{text-decoration:underline}
-#setupText{font-size:15px;line-height:1.6;margin:4px 0 8px;background:white;overflow-wrap:anywhere}
-#setupStatus{font-size:13px;color:#564876}
+#setupText{font-size:15px;line-height:1.6;margin:4px 0 8px;background:var(--paper);color:var(--ink);overflow-wrap:anywhere}
+#setupStatus{font-size:13px;color:var(--mute)}
 .dBar{justify-content:space-between;padding:12px 16px 0;color:var(--ink)}
 #dShare{font-size:14px;padding:9px 14px}
 .ml-compose .dHistory{background:#f4f6fd}
@@ -533,13 +543,13 @@ nav .actions .ui{white-space:nowrap}
 .sceneContext{display:grid;gap:10px;min-width:0;grid-template-columns:minmax(0,1fr)}
 .sceneContext .msg{margin-top:1px}
 .sceneContext .receipt{margin:3px 2px 0;color:#5b635d;font-size:13px}
-.sceneItem{display:flex;gap:11px;align-items:flex-start;border-radius:10px;border:1px solid #dddacf;background:var(--paper);padding:11px 14px;line-height:1.55;font-size:.96em;overflow-wrap:anywhere}
+.sceneItem{display:flex;gap:11px;align-items:flex-start;border-radius:10px;border:1px solid var(--rule);background:var(--paper);padding:11px 14px;line-height:1.55;font-size:.96em;overflow-wrap:anywhere}
 .sceneItem>div{min-width:0}.sceneItem>div>div{white-space:pre-line}
-.sceneItem>.ico{width:21px;height:21px;margin-top:1px;color:#5c507d}
-.sceneItem small{display:block;font-size:.85em;color:#635d55;line-height:1.5}
+.sceneItem>.ico{width:21px;height:21px;margin-top:1px;color:var(--link)}
+.sceneItem small{display:block;font-size:.85em;color:var(--mute);line-height:1.5}
 .sceneItem small:first-child{font-weight:600;margin-bottom:2px}
 .sceneItem small:last-child{margin-top:3px}
-.sceneItem[data-kind=file],.sceneItem[data-kind=mail]{background:#fbfaff;border-color:#dcd8e8}
+.sceneItem[data-kind=file],.sceneItem[data-kind=mail]{background:var(--scene-card-bg);border-color:var(--scene-card-bd)}
 .sceneItem[data-kind=file]>div>div,.sceneItem[data-kind=mail]>div>div{font-weight:600}
 .sceneItem[data-kind=event]{background:transparent;border:0;padding:2px 10px}
 .sceneItem[data-kind=cat],.sceneItem[data-kind=photo]{align-items:center}
@@ -555,6 +565,119 @@ nav .actions .ui{white-space:nowrap}
  .sceneItem>.ico{width:18px;height:18px}
  .sceneItem[data-kind=event]{padding:2px 4px}
  .catPic,.errorPic{width:48px;height:43px;font-size:29px}
+}
+
+/* ===== 排版数字、进度细条、动效与回顶按钮 ===== */
+.bigNumber,#readcount,#dCount{font-variant-numeric:tabular-nums}
+.backTop{position:fixed;right:22px;bottom:24px;z-index:15;width:44px;height:44px;border-radius:50%;border:1.6px solid var(--ink);background:var(--paper);color:var(--ink);box-shadow:2px 3px 0 var(--ink);display:grid;place-items:center;transition:transform .16s,background .16s,opacity .16s}
+.backTop[hidden]{display:none!important}
+.backTop .ico{width:20px;height:20px;transform:rotate(180deg)}
+.backTop:hover{background:var(--yellow);color:#1c1b1a;transform:translateY(-2px)}
+@media(max-width:700px){.backTop{right:14px;bottom:18px;width:40px;height:40px}}
+@media print{.backTop,.readBar,#markRead,.dCoach,.dReview{display:none!important}}
+
+/* ===== AI 互动练习升级组件 ===== */
+.aiBadge{display:inline-flex;align-items:center;gap:6px;font-size:12px!important;font-weight:600;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.78);color:#2b2723;border:1px solid rgba(28,27,26,.18);white-space:nowrap}
+.aiBadge i{width:7px;height:7px;border-radius:50%;background:#9b9487;display:inline-block;flex-shrink:0}
+.aiBadge[data-state="ready"] i{background:#229a5e;box-shadow:0 0 0 3px rgba(34,154,94,.2)}
+.aiBadge[data-state="sleep"] i{background:#d99a1e}
+.aiBadge[data-state="off"] i{background:#c94d3b}
+
+@keyframes typingPulse{0%,80%,100%{opacity:.45}40%{opacity:1}}
+.talk.typing{color:var(--mute);font-style:normal}
+.talk.typing::after{content:"";display:inline-block;width:5px;height:5px;margin-left:5px;border-radius:50%;background:currentColor;vertical-align:middle;animation:typingPulse 1.1s infinite ease-in-out}
+
+.dCoach{margin:8px 6px 4px;padding:12px 14px;border-radius:12px;background:var(--tint);border:1px solid var(--rule);font-size:.86em;line-height:1.58;animation:msgIn .18s ease-out}
+.dCoach[hidden]{display:none!important}
+.coachHead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.coachHead b{font-size:14px;color:var(--ink)}
+.coachHead small{font-size:12px;color:var(--mute)}
+.coachTags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:9px}
+.coachTags span{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;background:var(--paper);border:1px solid var(--rule);font-size:12px;color:var(--sub-ink)}
+.coachChecks{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.coachChecks li{display:flex;align-items:flex-start;gap:7px;font-size:13px;color:var(--mute)}
+.coachChecks li.ok{color:var(--ink)}
+.coachChecks li .ck{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;border:1px solid var(--rule);font-size:11px;line-height:1;flex-shrink:0;margin-top:2px;background:var(--paper)}
+.coachChecks li.ok .ck{background:#2d9e64;border-color:#2d9e64;color:#fff}
+
+.dReview{margin:10px 18px 0!important;padding:0;border-radius:12px;border:1px solid var(--rule);background:var(--tint);font-size:.88em;line-height:1.65;color:var(--ink)}
+.dReview summary{padding:9px 14px;font-weight:650;color:var(--link);font-size:14px}
+.dReview summary:hover{background:transparent;text-decoration:underline}
+.dReviewBody{padding:0 14px 13px;display:grid;gap:9px}
+.dReviewTake{font-weight:700;color:var(--ink)}
+.dReviewSample{background:var(--paper);border:1px solid var(--rule);border-radius:9px;padding:9px 12px;display:grid;gap:6px}
+.dReviewSample small{font-size:12px;color:var(--mute);font-weight:600}
+.dReviewSample p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.dReviewSample button{width:fit-content;font-size:13px;color:var(--link);font-weight:600}
+.dReviewSample button:hover{text-decoration:underline}
+.dReviewList{margin:0;padding-left:18px;display:grid;gap:3px;font-size:13px;color:var(--sub-ink)}
+
+.setupSteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0 4px}
+.setupSteps span{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:9px;background:var(--paper);border:1px solid var(--setup-bd);font-size:12px;line-height:1.35;color:var(--sub-ink)}
+.setupSteps b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--lilac);color:#1c1b1a;font:700 11px/1 Arial;flex-shrink:0}
+html[data-theme="dark"] .setupSteps b{color:#f5f2ec}
+@container (max-width:520px){
+ .setupSteps{grid-template-columns:1fr}
+ .dReview{margin:9px 10px 0!important}
+ .dCoach{margin:7px 2px 3px;padding:10px 11px}
+}
+
+/* ===== 墨夜（Dark Mode）深度适配 ===== */
+html[data-theme="dark"] .wordmark{filter:invert(.92) hue-rotate(180deg)}
+html[data-theme="dark"] .issue{color:#f5f2ec;border-color:var(--ink);box-shadow:1.5px 1.5px rgba(0,0,0,.6)}
+html[data-theme="dark"] h1 .mark svg path{fill:#6a5819}
+html[data-theme="dark"] .chaos:before{background:#4d3f75}
+html[data-theme="dark"] .chaos:hover:before{background:#826b1f}
+html[data-theme="dark"] .art svg{filter:brightness(.92) contrast(1.03)}
+html[data-theme="dark"] .scene{--wash:#252130;box-shadow:3px 3px 0 #0b0a0a}
+html[data-theme="dark"] .scene[data-mode="1"]{--bar:#c8745b;--wash:#2f221e}
+html[data-theme="dark"] .scene[data-mode="2"]{--bar:#5f9a80;--wash:#1d2a24}
+html[data-theme="dark"] #studio{box-shadow:3px 4px 0 #0b0a0a}
+html[data-theme="dark"] .castName{color:#b6b0a4}
+html[data-theme="dark"] #scene .modes [aria-pressed=true] .castName{color:#454038}
+html[data-theme="dark"] .switch button[aria-pressed=true]{color:#181716;background:#ede9e0}
+html[data-theme="dark"] #studio .choice[aria-pressed=true] b{color:#181716;background:#ede9e0;border-color:#ede9e0}
+html[data-theme="dark"] .navToggle{border-color:var(--rule)}
+html[data-theme="dark"] .navToggle:hover,html[data-theme="dark"] .toolJump button:hover,html[data-theme="dark"] .topics button:hover{background:var(--soft-purple);color:var(--ink);border-color:#7c65bd}
+html[data-theme="dark"] .tocPart .menu button:hover:not(.active){background:var(--soft-purple)}
+html[data-theme="dark"] .tooltabs button[aria-pressed=true]{color:#181716}
+html[data-theme="dark"] .ml-app,html[data-theme="dark"] .ml-draft,html[data-theme="dark"] #panel[data-name=mailbox],html[data-theme="dark"] #panel[data-name=mailbox] .panelTitle{background:#1f2128;color:#e6e8f0;--ml:#9bb0ff;--ml-line:#343846;--ml-sub:#a0a7b8}
+html[data-theme="dark"] .ml-tools{background:#252936;color:#cbd4f5;border-color:#343846}
+html[data-theme="dark"] .ml-tools button:hover,html[data-theme="dark"] .ml-to:hover,html[data-theme="dark"] .ml-fold:hover,html[data-theme="dark"] .ml-file:hover{background:#31374d;color:#fff}
+html[data-theme="dark"] .ml-subject span,html[data-theme="dark"] .ml-search{background:#2b2f3d;color:#d6dbea}
+html[data-theme="dark"] .ml-sender small{background:#2c3352;color:#b8c7ff}
+html[data-theme="dark"] .ml-cc{background:#462a1d;color:#ffbfa0}
+html[data-theme="dark"] .ml-meta,html[data-theme="dark"] .ml-file,html[data-theme="dark"] .ml-remind{background:#252936;border-color:#3a4054;color:#cbd4f5}
+html[data-theme="dark"] .ml-caption{background:#272c3d;color:#d7e0ff}
+html[data-theme="dark"] .ml-field input,html[data-theme="dark"] .ml-field textarea,html[data-theme="dark"] .ml-draft .ml-text{color:#e6e8f0}
+html[data-theme="dark"] .ml-variants{background:#252936}
+html[data-theme="dark"] .ml-variants button{color:#b7c2e6}
+html[data-theme="dark"] .ml-compose .dHistory{background:#1f2128}
+html[data-theme="dark"] .ml-compose .dTop{background:#475482;color:#f5f7ff}
+html[data-theme="dark"] .ml-compose .dTop .aiBadge{background:rgba(24,23,22,.45);color:#f5f7ff;border-color:rgba(255,255,255,.22)}
+html[data-theme="dark"] .threadMail+.threadMail{border-color:#343846}
+html[data-theme="dark"] .threadMail .who,html[data-theme="dark"] .threadTo{color:#a0a7b8}
+html[data-theme="dark"] #shareConfig input{background:var(--paper);border-color:var(--rule);color:var(--ink)}
+html[data-theme="dark"] .poster{background:var(--tint);border-color:var(--rule)}
+html[data-theme="dark"] .catPic{background:#4d3e1e}
+html[data-theme="dark"] .errorPic{background:#4a231c;color:#ff9e85}
+html[data-theme="dark"] dialog{box-shadow:4px 4px 0 #0b0a0a}
+html[data-theme="dark"] #toast{background:#ede9e0;color:#181716}
+html[data-theme="dark"] .castIntro span{color:var(--mute)}
+html[data-theme="dark"] .sceneContext .receipt{color:var(--mute)}
+html[data-theme="dark"] .sceneBoundary{color:var(--mute)}
+html[data-theme="dark"] .sceneBoundary:before,html[data-theme="dark"] .sceneBoundary:after{background:var(--rule)}
+html[data-theme="dark"] .ml-app .sceneBoundary{color:#9eb0eb}
+html[data-theme="dark"] .backTop{box-shadow:2px 3px 0 #0b0a0a}
+html[data-theme="dark"] .coachChecks li{color:#c0bab0}
+html[data-theme="dark"] .coachChecks li.ok{color:#f0ece3}
+html[data-theme="dark"] .coachTags span{color:#ded9cf}
+
+@media(prefers-reduced-motion:reduce){
+ .msg,.thought,.dCoach,.talk.typing::after{animation:none!important}
+}
+@media print{
+ html,html[data-theme="dark"]{--bg:#fff;--ink:#1c1b1a;--sub-ink:#47453f;--mute:#68645d;--paper:#fff;--tint:#f4f5f7;--rule:#ddd;--chat-bg:#f3f2ed;--bubble-bg:#fff;--bubble-bd:#dfddd4;--self-bg:#ffe379;--self-bd:#f5d251;--thought-bg:#fff5ce;--thought-ink:#51432c;--thought-bd:#89794f;--mark-bg:#ffdf6f;--link:#5b3b91}
 }
 </style></head><body>
 <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg">
@@ -597,7 +720,7 @@ nav .actions .ui{white-space:nowrap}
 <path fill="none" stroke-width="2.75" d="M71 7.8L72.4 10.3M62 13.8V10.6H82V13.8M65.8 15H78.3M70 15.5L65.8 20.2L78.4 19.5M76.7 17.7L80.4 21.1M72 20.7V28.2M64.4 24.4H79.6M62.3 28.9H81.8"/>
 </g>
 </svg></a>
-<div class="actions"><button class="ui" data-act="toc" aria-label="目录" title="目录"><svg class="ico"><use href="#i-menu"/></svg><span>目录</span></button><button class="ui" data-act="search" aria-label="搜索" title="搜索"><svg class="ico"><use href="#i-lookup"/></svg><span>搜索</span></button><button class="ui" data-act="tools" aria-label="工具箱"><svg class="ico"><use href="#i-edit"/></svg><span>工具箱</span></button><button class="ui" data-act="favorites" aria-label="我的收藏"><svg class="ico"><use href="#i-bookmark"/></svg><span>我的收藏</span></button><button data-act="settings" class="ui" aria-label="阅读设置"><span class="aa">Aa</span><span>阅读设置</span></button></div></nav></header>
+<div class="actions"><button class="ui" data-act="toc" aria-label="目录" title="目录"><svg class="ico"><use href="#i-menu"/></svg><span>目录</span></button><button class="ui" data-act="search" aria-label="搜索" title="搜索"><svg class="ico"><use href="#i-lookup"/></svg><span>搜索</span></button><button class="ui" data-act="tools" aria-label="工具箱"><svg class="ico"><use href="#i-edit"/></svg><span>工具箱</span></button><button class="ui" data-act="favorites" aria-label="我的收藏"><svg class="ico"><use href="#i-bookmark"/></svg><span>我的收藏</span></button><button data-act="settings" class="ui" aria-label="阅读设置"><span class="aa">Aa</span><span>阅读设置</span></button></div></nav><div class="readBar" aria-hidden="true"><i id="readBarFill"></i></div></header>
 <div class="wrap"><section id="cover" aria-label="书籍封面">
 <div class="copy"><div class="eyebrow"><span class="issue">2026</span> 社交整顿指南 · 科研课题组篇 / 8 篇 58 章</div>
 <h1 aria-label="Z时代整顿职场指南">Z时代<svg class="plane" viewBox="0 0 128 72" stroke="#1c1b1a" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 53C27 79 61 51 43 41S20 70 76 44" stroke-dasharray="5 6"/><g transform="rotate(-5 91 31)"><path fill="#c5aff8" d="M61 23L122 7L102 60L87 39L77 49L78 32Z"/><path fill="#fcf9f3" d="M78 32L122 7L87 39L77 49Z"/></g></svg><br><span class="mark">整顿职场<svg viewBox="0 0 310 40" preserveAspectRatio="none" aria-hidden="true"><path fill="#ffda43" d="M4 10L303 1L301 8L310 10L305 18L309 25L302 28L304 35L4 39L9 33L0 30L5 22L0 16Z"/></svg></span>指南</h1>
@@ -686,6 +809,7 @@ nav .actions .ui{white-space:nowrap}
 </div></section>
 <div id="book"><aside id="aside" aria-label="本篇目录"></aside><main id="chapter" tabindex="-1" style="outline:none"></main></div></div>
 <footer class="wrap row"><span>AI x BioChao Group　/　2026 完整版</span><a href="#top">回到封面 ↑</a></footer>
+<button type="button" id="backTop" class="backTop" aria-label="回到本章顶部" title="回到本章顶部" hidden><svg class="ico"><use href="#i-down"/></svg></button>
 <dialog id="sharePanel" aria-labelledby="shareTitle">
  <div class="row"><h2 id="shareTitle">分享这段对话</h2><button type="button" class="iconbtn" aria-label="关闭分享" id="shareClose" autofocus><svg class="ico"><use href="#i-x"/></svg></button></div>
  <div class="shareGrid">
@@ -802,7 +926,12 @@ function castIntro(){
 
 const avatar=(person)=>{if(person==='nan'||person==='yan')return portrait(person);let hair=['<path d="M9 30Q1 21 10 17Q5 8 19 9Q23 0 34 8Q46 1 49 14Q60 13 55 29L49 35L46 22Q34 27 32 18Q26 27 20 20L12 32Z" fill="#222"/>','<path fill="#222" d="M10 31Q4 9 26 9Q44 1 53 18V34L48 26Q31 25 24 16Q20 24 14 25Z"/><g fill="white"><circle cx="23" cy="33" r="8"/><circle cx="41" cy="33" r="8"/></g><path d="M31 33h2"/>','<path fill="#222" d="M13 42Q2 40 8 20Q10 4 31 7Q55 6 56 31Q61 44 49 47L47 25L35 17L34 26L29 17L15 26Z"/><circle cx="48" cy="10" r="7" fill="#222"/>','<path fill="#222" d="M11 35Q1 23 16 14L15 9L22 10Q47 -4 54 23L50 34L46 22Q34 27 24 20L15 26Z"/>'];return '<svg class="avatar" viewBox="0 0 64 64" fill="none" stroke="#21201f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="'+['#ffdb56','#cbbbfd','#ffc2ae','#b8dafe'][person]+'"/><rect x="11" y="12" rx="21" width="42" height="42" fill="#ffe0c8"/>'+hair[person]+'<path d="M23 32v3m17-3v3" stroke-width="3.6"/><path d="M29 43q4 3 8 -1"/></svg>'};
 function notify(str){clearTimeout(timer);$('#toast').textContent=str;timer=setTimeout(()=>$('#toast').textContent='',2300)}
-function prefs(){root.dataset.theme=state.theme;if(state.size)root.style.setProperty('--fs',state.size+'px');else root.style.removeProperty('--fs')}
+function prefs(){
+ root.dataset.theme=state.theme;
+ if(state.size)root.style.setProperty('--fs',state.size+'px');else root.style.removeProperty('--fs');
+ const meta=document.querySelector('meta[name="theme-color"]');
+ if(meta)meta.content=state.theme==='dark'?'#181716':state.theme==='white'?'#ffffff':'#faf8f1';
+}
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const allIDs=lessons.map((_,i)=>i);
 function menu(ids=allIDs,full=false){
@@ -820,13 +949,25 @@ function contents(){
 }
 function updateNav(){
  $('#aside').innerHTML=contents();$('#start').textContent=canResume()?'继续阅读':'开始阅读';
+ const bar=$('#readBarFill');if(bar)bar.style.width=(state.read.length/count*100)+'%';
  if(current!==FRONT){
- const saved=state.saved.includes(current);$('#fav').classList.toggle('saved',saved);$('#fav').setAttribute('aria-pressed',saved);$('#fav').title=saved?'取消收藏':'收藏本章';$('#fav').setAttribute('aria-label',$('#fav').title);
+  const saved=state.saved.includes(current);$('#fav').classList.toggle('saved',saved);$('#fav').setAttribute('aria-pressed',saved);$('#fav').title=saved?'取消收藏':'收藏本章';$('#fav').setAttribute('aria-label',$('#fav').title);
+  const doneBtn=$('#markRead');
+  if(doneBtn){
+   const isRead=state.read.includes(current);
+   doneBtn.classList.toggle('done',isRead);doneBtn.setAttribute('aria-pressed',isRead);
+   doneBtn.title=isRead?'取消已读标记':'标记本章已读';doneBtn.setAttribute('aria-label',doneBtn.title);
+  }
  }
  $('#readcount').textContent=state.read.length+' / '+count+' 章已读';
  const b=$('#aside .active'),el=$('#aside');
  if(current===FRONT)el.scrollTop=0;
  else if(b&&b.offsetTop+b.offsetHeight>el.clientHeight-42)el.scrollTop=b.offsetTop-el.clientHeight/2;
+ syncBackTop();
+}
+function syncBackTop(){
+ const btn=$('#backTop');
+ if(btn)btn.hidden=!(current!==FRONT&&scrollY>480);
 }
 const sideLinks=()=>'<div class="sideLinks"><button data-act="tools">话术与邮件</button><button data-act="refs">延伸阅读</button><button data-act="done">后记</button></div>';
 const plain=v=>v.replace(/<[^>]+>/g,'');
@@ -1104,6 +1245,11 @@ const practice=(()=>{
  const setupPanel=`<details id="aiSetup">
   <summary>用 Agent 配置 AI 回复</summary>
   <p>${local?'本页已接入本机服务。换电脑时，可把提示词发给新电脑上的 Agent。':'把提示词发给这台电脑上的 Codex、Claude Code 等 Agent。配置完成后，点击下方「打开本机自习室」。'}</p>
+  <div class="setupSteps" aria-label="配置步骤">
+   <span><b>1</b>复制下方提示词</span>
+   <span><b>2</b>粘贴给本地 Agent</span>
+   <span><b>3</b>回本页打开自习室</span>
+  </div>
   <div class="setupActions">
    <button type="button" class="ui primary" id="copySetup">${icon('copy')}复制配置提示词</button>
    <button type="button" id="showSetup" aria-controls="setupText" aria-expanded="false">查看全文</button>
@@ -1111,6 +1257,46 @@ const practice=(()=>{
   <textarea id="setupText" aria-label="Agent 配置提示词" readonly hidden rows="6" spellcheck="false"></textarea>
   <p id="setupStatus" role="status">只复制配置说明，不含你的草稿或密钥。</p>
  </details>`;
+ let aiState='sleep',aiProbed=false;
+ function paintAiBadge(){
+  const el=$('#aiBadge');if(!el||!local)return;
+  const map={ready:['ready','本机 AI 就绪'],sleep:['sleep','发送后唤醒模型'],off:['off','未连接本机服务']};
+  const [st,text]=map[aiState]||map.sleep;
+  el.dataset.state=st;
+  el.lastChild.textContent=text;
+ }
+ function probeStatus(){
+  if(!local||aiProbed)return;
+  aiProbed=true;
+  fetch('/api/status',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(data=>{
+   aiState=data?.ready?'ready':'sleep';paintAiBadge();
+  }).catch(()=>{aiState='off';paintAiBadge()});
+ }
+ function coachChecks(s,l){
+  const text=s.draft.trim(),mail=s.mail,checks=[];
+  const vague=/^(在吗|你好|您好|老师好|老师您好|收到|好的|好|嗯|嗯嗯|谢谢|麻烦了|帮我看下|看一下)[。！!？?~～\s]*$/;
+  checks.push([text.length>=8&&!vague.test(text),text?'已写清具体内容（非纯客套或“在吗”）':'先写清你要说哪件事，避免只发“收到/在吗”']);
+  const hasAction=/(\d|今天|明天|后天|周[一二三四五六日天]|上午|下午|晚上|明早|几点|时|分钟|小时|页|版|表|图|附件|链接|可以吗|可行吗|方便吗|如何|哪个|哪些|还是|建议|请先|先给|能否|要不要|暂定|确认|核对|修改|补充|停用|\?|？)/.test(text);
+  checks.push([hasAction,'包含时间、位置、动作或可回答的问题']);
+  if(mail){
+   const subj=(s.meta?.subject||'').trim();
+   const goodSubj=subj.length>=4&&!/^(老师您好|您好|咨询|请教|回复|邮件|Re:\s*)$/i.test(subj);
+   checks.push([goodSubj,'邮件主题明确（方便老师检索）']);
+   checks.push([!!(s.meta?.to||'').trim(),'已填写收件人']);
+  }else{
+   const cap=240;
+   checks.push([text.length>0&&text.length<=120,text.length>120?'目前偏长（'+text.length+' / '+cap+'），可以再精简一点':'篇幅适中，对方一眼能读完']);
+  }
+  return checks;
+ }
+ function renderCoach(s,l){
+  const box=$('#dCoach');if(!box)return;
+  const tags=l.fields.map(([k])=>'<span>'+esc(k)+'</span>').join('');
+  const checks=coachChecks(s,l).map(([ok,msg])=>'<li class="'+(ok?'ok':'')+'"><span class="ck" aria-hidden="true">'+(ok?'✓':'○')+'</span><span>'+esc(msg)+'</span></li>').join('');
+  box.innerHTML='<div class="coachHead"><b>写作思路 · 本机自检</b><small>仅在当前页实时检查，不保存也不发送</small></div>'+
+   '<div class="coachTags"><span>核心：'+esc(l.take)+'</span>'+tags+'</div>'+
+   '<ul class="coachChecks">'+checks+'</ul>';
+ }
  function bindSetup(input){
   const panel=$('#aiSetup'),text=$('#setupText'),toggle=$('#showSetup'),status=$('#setupStatus');
   text.value=setupPrompt;
@@ -1223,7 +1409,9 @@ const practice=(()=>{
     el.querySelector('.threadSubject').textContent=(who&&time!=='刚才'?'Re: ':'')+(who?meta.subject.replace(/^Re:\s*/i,''):meta.subject);
     el.querySelector('.threadTo').textContent='收件人　'+(who?s.student.full:meta.to)+(who||!meta.cc?'':'　抄送　'+meta.cc)
    }
-   el.querySelector('.talk').textContent=msg;log.append(el)
+   el.querySelector('.talk').textContent=msg;
+   if(s.busy&&!s.mail&&who===1&&!s.partial&&msg==='正在输入…')el.querySelector('.talk').classList.add('typing');
+   log.append(el)
   }
   log.scrollTop=log.scrollHeight
  }
@@ -1271,13 +1459,21 @@ const practice=(()=>{
     <button type="button" id="dSample">${quiz?'带入示例':'恢复示例'}</button>
     ${local?copyButton:''}
     <button type="button" id="dPreview" aria-controls="preview" aria-expanded="false">预览</button>
+    <button type="button" id="dCoachBtn" aria-controls="dCoach" aria-expanded="false">思路与自检</button>
     <button type="button" id="${quiz?'dExample':'dQuiz'}">${quiz?'改写本章示例':'返回接招'}</button>
    </div>
    <p id="preview" hidden></p>
+   <div id="dCoach" class="dCoach" hidden></div>
    </div>`;
   const status=mail&&locked?`<span class="dStatus" role="status">${s.sent?icon('check')+'已发送':'发送中…'}</span>`:'';
+  const badge=local&&!mail?`<span class="aiBadge" id="aiBadge" data-state="${aiState}"><i></i><span></span></span>`:local&&!locked?`<span class="aiBadge" id="aiBadge" data-state="${aiState}"><i></i><span></span></span>`:'';
+  const review=done?`<details class="dReview"><summary>对照参考回法与本章要点</summary><div class="dReviewBody">
+   <div class="dReviewTake">核心原则：${esc(l.take)}</div>
+   <div class="dReviewSample"><small>参考回法</small><p>${esc(s.example)}</p><button type="button" id="dCopySample">复制参考句</button></div>
+   <ul class="dReviewList">${l.how.map(([a,b])=>'<li><b>'+esc(a)+'</b>：'+esc(b)+'</li>').join('')}</ul>
+  </div></details>`:'';
   box.innerHTML=`<div class="dTop"><h3 id="practiceTitle">${icon('quiz')}${quiz?'换你接招':'改写示例'}</h3>
-    <span>${title} · ${esc(role)}</span>${status}</div>
+    <span>${title} · ${esc(role)}</span>${badge}${status}</div>
    <div class="dHistory">
     <p class="dSetup">${esc(quiz?l.practice.setup:l.altLeads[s.mode])}</p>
     <div class="dLog" role="log" aria-label="本题往来"></div>
@@ -1285,12 +1481,18 @@ const practice=(()=>{
    </div>
    ${locked?'':draft}
    ${locked?'':setupPanel}
-   ${done?`<div class="dBar"><button id="dReset" class="simple">重新练习</button>${quiz?'':'<button id="dQuiz" class="simple">返回接招</button>'}<button id="dShare" data-act="dialogPoster" class="ui outline">${icon('share')}${mail?'分享邮件往来':'分享整段对话'}</button></div>`:''}
-   <div class="dPrivacy">${local?'本机 AI 模拟 · 单轮练习，请勿输入隐私信息。':'<button type="button" id="dLocal">打开本机自习室</button> · 带上草稿，在新标签页发送。'}</div>`;
+   ${done?`<div class="dBar"><button id="dReset" class="simple">重新练习</button>${quiz?'':'<button id="dQuiz" class="simple">返回接招</button>'}<button id="dShare" data-act="dialogPoster" class="ui outline">${icon('share')}${mail?'分享邮件往来':'分享整段对话'}</button></div>${review}`:''}
+   <div class="dPrivacy">${local?'本机 AI 模拟 · 单轮练习，按 ⌘/Ctrl + Enter 发送，请勿输入隐私信息。':'<button type="button" id="dLocal">打开本机自习室</button> · 带上草稿，在新标签页发送。'}</div>`;
   drawLog(s);
+  paintAiBadge();
+  probeStatus();
   if(done){
    if(!quiz)$('#dQuiz').onclick=()=>show(true);
    $('#dReset').onclick=()=>{sessions.delete(s.key);paint();$('#dInput').focus({preventScroll:true})};
+   const cs=$('#dCopySample');
+   if(cs)cs.onclick=async()=>{
+    try{await navigator.clipboard.writeText(s.example);notify('已复制参考句')}catch{notify('请长按或手动选中复制')}
+   };
   }
   if(locked)return;
   if(quiz)choose(s.choice);
@@ -1319,7 +1521,8 @@ const practice=(()=>{
    $('#copy').disabled=!text||!!err;
    $('#dCount').textContent=s.draft.length+' / '+cap;
    notice.textContent=err||s.error||'';
-   if(send)send.disabled=!text||!!err
+   if(send)send.disabled=!text||!!err;
+   if(!$('#dCoach').hidden)renderCoach(s,l);
   }
   function edit(){
    if(s.choice!==undefined)choose(undefined);
@@ -1329,6 +1532,12 @@ const practice=(()=>{
    const preview=$('#preview');
    preview.hidden=!preview.hidden;
    $('#dPreview').setAttribute('aria-expanded',String(!preview.hidden));
+  };
+  $('#dCoachBtn').onclick=()=>{
+   const coach=$('#dCoach');
+   coach.hidden=!coach.hidden;
+   $('#dCoachBtn').setAttribute('aria-expanded',String(!coach.hidden));
+   if(!coach.hidden)renderCoach(s,l);
   };
   input.addEventListener('focus',warm,{once:true});
   for(const [k,el] of Object.entries(metaFields)){el.value=s.meta[k];el.disabled=!!s.busy;el.oninput=edit}
@@ -1387,7 +1596,7 @@ const practice=(()=>{
    }else value=await res.json();
    if(res.ok&&typeof value?.reply==='string'&&value.reply.trim()){
     s.lines.push(message,[stamp(),1,value.reply.trim(),message[3]]);s.draft='';
-    s.sent=true;
+    s.sent=true;aiState='ready';
    }else s.error=value?.error||'回复中断，草稿已保留，请重试。'
   }catch(e){s.error=ac.signal.aborted?'等待超时，草稿已保留，请重试。':'无法连接本机自习室，请检查服务后重试。'}
   finally{
@@ -1439,11 +1648,11 @@ function render(){
  const l=lessons[current],last=current===count-1,part=l.part;
  $('#chapter').style.setProperty('--accent',l.color);
  $('#chapter').innerHTML='<div class="mobile"><button class="ui" data-act="toc">'+icon('book')+'' +partName(part)+' · '+l.tag+' ﹀</button><span id="readcount"></span></div>'+
- '<div class="sectionTitle"><span class="bigNumber">'+n(current)+'</span><h2>'+l.title+'</h2><button class="iconbtn" id="fav" data-act="save">'+icon('bookmark')+'</button></div><p class="lead">'+l.lead+'</p><section class="scene" id="scene" aria-label="模拟对话" aria-live="polite"></section>'+
+ '<div class="sectionTitle"><span class="bigNumber">'+n(current)+'</span><h2>'+l.title+'</h2><div class="titleBtns"><button class="iconbtn" id="markRead" data-act="toggleRead" aria-pressed="false" title="标记本章已读" aria-label="标记本章已读">'+icon('check')+'</button><button class="iconbtn" id="fav" data-act="save">'+icon('bookmark')+'</button></div></div><p class="lead">'+l.lead+'</p><section class="scene" id="scene" aria-label="模拟对话" aria-live="polite"></section>'+
  '<h3>'+l.take+'</h3><p>'+l.body+'</p><ul class="tips">'+l.how.map(([a,b],i)=>'<li><span class="tipNo">'+(i+1)+'</span><div><b>'+a+'</b><p>'+b+'</p></div></li>').join('')+'</ul>'+
  (part===3?mailRows(current):'')+
  '<section id="studio" class="tryout" aria-labelledby="practiceTitle"></section>'+
- '<details><summary>本章取材与说明</summary><p>人物、对话与内心独白均为原创模拟，方便从两边理解同一件事。'+(l.source?'延伸阅读　<a href="'+l.source[1]+'" target="_blank" rel="noopener noreferrer">'+l.source[0]+' ↗</a>。'+l.source[2]:'研究项目及数据均为虚构。</p>'+reference(part)+'<p>')+'</p></details>'+
+ '<details><summary>本章取材与说明</summary><p>人物、对话与内心独白均为原创模拟，方便从两边理解同一件事。'+(l.source?'延伸阅读　<a href="'+l.source[1]+'" target="_blank" rel="noopener noreferrer">'+l.source[0]+' ↗</a>。'+l.source[2]+'</p>':'研究项目及数据均为虚构。</p>'+reference(part))+'</details>'+
  (byPart[part].at(-1)===current?'<div class="bookend">'+partArt(part)+'<div><p class="fine">'+partName(part)+' · 留一句给自己</p><b>'+notes[part]+'</b></div></div>':'')+
  '<div class="row end"><button class="ui simple" data-act="prev">'+icon('prev')+(current?'上一章':'写在前面')+'</button><button data-act="next" class="ui primary">'+(last?'读完本章 · 后记':'读完本章 · 下一章')+icon(last?'check':'next')+'</button></div>';
  updateNav();chat();practice.paint()
@@ -1455,7 +1664,7 @@ function popup(name){
  if(name==='tools'){title='实用工具箱';content=toolsView()}
  if(name==='refs'){title='延伸阅读';content=refs()}
  if(name==='favorites'){title='我的收藏';content=state.saved.length?menu(state.saved):'<div class="empty">'+icon('bookmark')+'点章节标题旁的书签，把想再读的章节留在这里。</div>'}
- if(name==='settings'){title='阅读设置';content=switcher('正文字号','size',[[16,'小'],[0,'默认'],[20,'大'],[22,'特大']])+switcher('页面底色','theme',[['paper','暖纸'],['white','纯白']])+'<p class="fine">'+(disk?'阅读进度、收藏和偏好保存在当前浏览器中。':'当前浏览器限制本地存储，进度仅在本次阅读期间有效。')+'改写的消息不会存入浏览器。<br>可用 ← 和 → 键切换章节。</p>'}
+ if(name==='settings'){title='阅读设置';content=switcher('正文字号','size',[[16,'小'],[0,'默认'],[20,'大'],[22,'特大']])+switcher('页面底色','theme',[['paper','暖纸'],['white','纯白'],['dark','墨夜']])+'<p class="fine">'+(disk?'阅读进度、收藏和偏好保存在当前浏览器中。':'当前浏览器限制本地存储，进度仅在本次阅读期间有效。')+'改写的消息不会存入浏览器。<br>可用 ← / → 翻章，1–3 换人，V 换视角，T 开目录，/ 搜索。</p>'}
  if(name==='done'){
   title=state.read.length===count?'全书读完啦！':'后记';
   const missing=allIDs.filter(x=>!state.read.includes(x));
@@ -1504,6 +1713,7 @@ document.addEventListener('click',e=>{
  if(act==='prev')return go(current-1);
  if(act==='next'){if(!state.read.includes(current))state.read.push(current);remember();updateNav();return current===count-1?popup('done'):go(current+1)}
  if(act==='save'){let existing=state.saved.includes(current);state.saved=existing?state.saved.filter(i=>i!==current):[...state.saved,current];remember();updateNav();notify(existing?'已取消收藏':'已收藏第 '+n(current)+' 章');return}
+ if(act==='toggleRead'){let existing=state.read.includes(current);state.read=existing?state.read.filter(i=>i!==current):[...state.read,current];remember();updateNav();notify(existing?'已取消已读标记':'已标为已读');return}
  if([...modes,'swap','compare'].includes(act)){
    const v=views[current];
    if(act==='swap')v.pov^=1;
@@ -1519,7 +1729,23 @@ document.addEventListener('click',e=>{
 
 });
 panel.addEventListener('click',e=>{if(e.target===panel){let r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)panel.close()}});
-document.addEventListener('keydown',e=>{if(panel.open||$('#sharePanel').open||e.target.matches('textarea,input')||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==='/'){e.preventDefault();popup('search');return}if(e.key==='ArrowRight')go(current+1);if(e.key==='ArrowLeft')go(current-1)});
+document.addEventListener('keydown',e=>{
+ if(panel.open||$('#sharePanel').open||e.target.matches('textarea,input')||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.key==='/'){e.preventDefault();popup('search');return}
+ if(e.key==='t'||e.key==='T'){e.preventDefault();popup('toc');return}
+ if(e.key==='ArrowRight')return go(current+1);
+ if(e.key==='ArrowLeft')return go(current-1);
+ if(current!==FRONT&&['1','2','3'].includes(e.key)){
+  const v=views[current]??={mode:0,pov:0};
+  v.mode=Number(e.key)-1;chat();syncAddress();notify('已切换为'+labels[v.mode]);return;
+ }
+ if(current!==FRONT&&(e.key==='v'||e.key==='V')){
+  const v=views[current]??={mode:0,pov:0};
+  v.pov^=1;chat();syncAddress();notify('已切换为'+lessons[current].roles[v.pov]+'视角');return;
+ }
+});
+window.addEventListener('scroll',syncBackTop,{passive:true});
+$('#backTop')?.addEventListener('click',()=>$('#book').scrollIntoView({behavior:'smooth',block:'start'}));
 prefs();remember();render();
 </script>
 <script>
